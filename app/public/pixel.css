@@ -307,3 +307,7 @@ a.ghost { display: inline-block; text-decoration: none; }
 .unlock-error { min-height: 18px; margin: 0 0 8px; color: var(--no, #ff6b6b); font-size: 14px; }
 .stage.composing .composer { background: rgba(18, 10, 30, .9); border: var(--px) solid #fff6e0; outline: var(--px) solid var(--edge); padding: 14px 16px; gap: 10px; }
 .stage.composing .seat { filter: brightness(.7); }
+
+/* the street is a painting (brand/street.jpg); a dusk shade at the bottom keeps the dialog readable */
+.wall { background: #1a1028 url("/brand/street.jpg") center / cover no-repeat; image-rendering: auto; }
+.wall::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 8, 26, .35) 0, transparent 14%, transparent 62%, rgba(14, 8, 26, .55) 78%, rgba(14, 8, 26, .82) 100%); }

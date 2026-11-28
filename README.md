@@ -183,7 +183,7 @@ Only the look. The council, the prompts, the brains, the scoring and the session
 | Part | Original | This edition |
 |---|---|---|
 | Advisors | 3D cartoon portraits made with an image API | Full-body 16-bit fighters, cut from sprite sheets supplied by Caameleon (`tools/cut_sprites.py`, frames in `app/public/portraits/`). |
-| The room | Dark blue stage with a glowing table | A beat-'em-up street at dusk: waterfront, red suspension bridge, the Roast Room's neon storefront, wet pavement, a bar per advisor across the top (`app/public/scene.js`) |
+| The room | Dark blue stage with a glowing table | A beat-'em-up street at dusk, painted in pixel art and supplied by Caameleon (`app/public/brand/street.jpg`): waterfront, red suspension bridge, the Roast Room's neon storefront, wet pavement, with a bar per advisor across the top |
 | Type and UI | Montserrat, rounded cards | Press Start 2P and Pixelify Sans, square windows with hard shadows, RPG dialog box for each line (`app/public/pixel.css`) |
 | PDF | AIS logo and blue accent | Flame emblem, pixel masthead, flame orange accent |
 | `/newroaster` portraits | Photo plus kie.ai image jobs | A sprite sheet plus `cut_sprites.py`, no key needed |

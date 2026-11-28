@@ -1,5 +1,4 @@
 import { downloadVerdictPdf } from "./pdf.js";
-import { drawWall, animateWall } from "./scene.js";
 import { t, lang, setLang, isStatic, REPO, localSeat, translatePage, overlay } from "./i18n.js";
 
 // Every call to the server goes through here. On the public demo site there is no server:
@@ -110,7 +109,6 @@ async function boot() {
   bindUI();
   new ResizeObserver(() => { layoutStage(); drawLinks(); }).observe($("#stage"));
   startBlinking();
-  animateWall();
   reset();
   typeIn($("#composer h2"));
   typeIn($("#waiting h2"));
@@ -198,7 +196,7 @@ function layoutStage() {
   const W = stage.clientWidth;
   const narrow = matchMedia("(max-width: 820px)").matches;
   const H = narrow ? Math.round(W * 0.66) : stage.clientHeight;
-  drawWall($("#wall"), W, H, state.table.map((k) => state.byKey[k]?.color).filter(Boolean));
+  Object.assign($("#wall").style, { width: `${W}px`, height: `${H}px` }); // the street painting, brand/street.jpg
   const n = state.table.length;
   const xs = n === 1 ? [0.5] : state.table.map((_, i) => 0.085 + (0.83 * i) / (n - 1));
   const fit = Math.min(1, 7.5 / Math.max(1, n));
