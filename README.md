@@ -182,7 +182,7 @@ Only the look. The council, the prompts, the brains, the scoring and the session
 
 | Part | Original | This edition |
 |---|---|---|
-| Advisors | 3D cartoon portraits made with an image API | Full-body 16-bit fighters, cut from sprite sheets supplied by Caameleon (`tools/cut_sprites.py`, frames in `app/public/portraits/`). Bezos has no sheet yet and stands in as a mystery fighter |
+| Advisors | 3D cartoon portraits made with an image API | Full-body 16-bit fighters, cut from sprite sheets supplied by Caameleon (`tools/cut_sprites.py`, frames in `app/public/portraits/`). |
 | The room | Dark blue stage with a glowing table | A beat-'em-up street at dusk: waterfront, red suspension bridge, the Roast Room's neon storefront, wet pavement, a bar per advisor across the top (`app/public/scene.js`) |
 | Type and UI | Montserrat, rounded cards | Press Start 2P and Pixelify Sans, square windows with hard shadows, RPG dialog box for each line (`app/public/pixel.css`) |
 | PDF | AIS logo and blue accent | Flame emblem, pixel masthead, flame orange accent |
