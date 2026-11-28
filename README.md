@@ -213,6 +213,7 @@ Any Node host works the same way. Start command: `node app/server.mjs`. Settings
 | `HOST=0.0.0.0` | Listen on every interface. By default the room only answers on your own machine |
 | `COUNCIL_RUNNER=api` | Let the room run councils itself |
 | `ANTHROPIC_API_KEY` | The key the councils are billed to. Set it on the host, never in the repository |
+| `ZAI_API_KEY` | Use this instead to run councils on Z.ai GLM models (default `glm-5.3-flash`, change with `SEAT_MODEL` and `CHAIR_MODEL`). It takes a standard Z.ai API key, not a Coding Plan key |
 | `ROOM_PASSWORD` | Visitors without it can only watch the example councils. With it you can start a council and see the ones run on the site |
 | `ROOM_PRIVATE=1` | Without the password a visitor sees no council at all, only the street and the lock |
 | `MAX_COUNCILS_PER_DAY` | A daily ceiling on councils, so a leaked password cannot empty the account |

@@ -64,7 +64,7 @@ const FR = {
   "Convene the council": "Réunir le conseil",
   "Give the council a real decision, at least a sentence.": "Donne au conseil une vraie décision, au moins une phrase.",
   "Could not start the council.": "Impossible de lancer le conseil.",
-  "No ANTHROPIC_API_KEY found in .env. Add it and restart the server.": "Aucune ANTHROPIC_API_KEY dans .env. Ajoute-la et relance le serveur.",
+  "No API key found. Add ANTHROPIC_API_KEY or ZAI_API_KEY and restart the server.": "Aucune clé API trouvée. Ajoute ANTHROPIC_API_KEY ou ZAI_API_KEY et relance le serveur.",
   // playbar, panel
   "Nothing new for a while? Check Claude Code. It may be waiting for you to answer or approve something.": "Rien de nouveau depuis un moment ? Regarde Claude Code. Il attend peut-être une réponse ou une validation de ta part.",
   "Playback speed": "Vitesse de lecture",

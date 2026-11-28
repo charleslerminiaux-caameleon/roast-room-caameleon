@@ -3,11 +3,11 @@ import path from "node:path";
 import { SEATS, BOARD, byKey, systemFor, parseCard, checkQuotes, defaultBoard, loadRoster } from "./seats.mjs";
 import * as ai from "./anthropic.mjs";
 import { S } from "./anthropic.mjs";
-import { SESSIONS_DIR } from "./env.mjs";
+import { SESSIONS_DIR, env } from "./env.mjs";
 
 export const MODELS = {
-  seat: process.env.SEAT_MODEL || "claude-sonnet-5-5",
-  chair: process.env.CHAIR_MODEL || "claude-opus-5-5",
+  seat: env("SEAT_MODEL") || (ai.ZAI ? "glm-5.3-flash" : "claude-sonnet-5-5"),
+  chair: env("CHAIR_MODEL") || (ai.ZAI ? "glm-5.3-flash" : "claude-opus-5-5"),
 };
 
 // The board comes from the roster: the saved default board, or every seat it lists.

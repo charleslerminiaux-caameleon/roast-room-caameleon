@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import { APP_ROOT, env } from "./lib/env.mjs";
 import { loadRoster, BOARD } from "./lib/seats.mjs";
 import { startCouncil, getSession, subscribe, listSaved, loadSaved, MODELS } from "./lib/council.mjs";
-import { usage } from "./lib/anthropic.mjs";
+import { usage, hasKey } from "./lib/anthropic.mjs";
 import * as watch from "./lib/watch.mjs";
 
 const PORT = Number(process.env.PORT) || 4730;
@@ -15,7 +15,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 let running = null; // one council at a time (API runner)
 
 // "viewer" (default): the room plays councils that /roast-room runs in Claude Code.
-// "api": the room can also run councils itself on ANTHROPIC_API_KEY (COUNCIL_RUNNER=api in .env).
+// "api": the room can also run councils itself on ANTHROPIC_API_KEY or ZAI_API_KEY (COUNCIL_RUNNER=api in .env).
 const RUNNER = (process.env.COUNCIL_RUNNER || env("COUNCIL_RUNNER") || "viewer").toLowerCase() === "api" ? "api" : "viewer";
 watch.startWatching();
 
@@ -57,7 +57,7 @@ const server = http.createServer(async (req, res) => {
       // portraits: which of the four mouth shapes exist for each seat (a seat with none gets a drawn bust)
       const frame = (key, sh) => ["webp", "png", "jpg"].map((x) => `${key}-${sh}.${x}`).find((f) => fs.existsSync(path.join(PUBLIC, "portraits", f)));
       const seats = loadRoster().map((s) => ({ ...s, portraits: Object.fromEntries(["base", "open", "mid", "blink", "face"].map((sh) => [sh, frame(s.key, sh)]).filter(([, f]) => f).map(([sh, f]) => [sh, `/portraits/${f}`])) }));
-      return send(res, 200, { seats, board: BOARD, models: MODELS, runner: RUNNER, hasKey: Boolean(env("ANTHROPIC_API_KEY")), locked: Boolean(PASSWORD), unlocked: unlocked(req), private: PRIVATE });
+      return send(res, 200, { seats, board: BOARD, models: MODELS, runner: RUNNER, hasKey: hasKey(), locked: Boolean(PASSWORD), unlocked: unlocked(req), private: PRIVATE });
     }
     if (p === "/api/unlock" && req.method === "POST") {
       const who = req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.socket.remoteAddress || "?";

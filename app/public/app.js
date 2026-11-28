@@ -103,7 +103,7 @@ async function boot() {
   if (demo) { $("#waiting").hidden = true; $("#waiting").id = "waitingLocal"; $("#demo").id = "waiting"; $("#historyDialog h3").textContent = t("Example councils"); $("#historyDialog .muted").textContent = t("Pick a council and watch it play."); $("#historyBtn").textContent = t("Example councils"); $("#demoRepo").href = REPO; }
   const r = await refreshSeats();
   state.runner = demo ? "viewer" : r.runner;
-  if (r.runner === "api" && !r.hasKey) toast(t("No ANTHROPIC_API_KEY found in .env. Add it and restart the server."));
+  if (r.runner === "api" && !r.hasKey) toast(t("No API key found. Add ANTHROPIC_API_KEY or ZAI_API_KEY and restart the server."));
   renderSeats(state.board);
   renderSamples();
   bindUI();
