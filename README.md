@@ -189,3 +189,19 @@ Only the look. The council, the prompts, the brains, the scoring and the session
 | `/newroaster` portraits | Photo plus kie.ai image jobs | A sprite sheet plus `cut_sprites.py`, no key needed |
 
 Recut a fighter from its sheet: `python3 tools/cut_sprites.py <key> <sheet> --list poses.png` to number the poses, then `--frames base,open,mid,blink`.
+
+## French and English
+
+The room speaks both. It follows your browser's language, and the FR / EN button in the top bar switches. Every label lives in `app/public/i18n.js`, keyed by its English text.
+
+A saved council plays in the language it was written in. The three example councils also carry a French version: `app/public/i18n/sessions/<id>.fr.json` lays the translated lines over the council's events. Verbatim quotes from an advisor's sources stay in English, word for word, because a translated quote is no longer a quote. The full cards open in English too.
+
+## The public demo site
+
+`npm run build:site` writes the room to `site/` as plain files, with no server behind it. It is a demo: visitors watch the example councils play, read how it works, and follow the link to this repository. Nobody can start a council from a public page, because a council runs in Claude Code on your own machine.
+
+```
+node app/scripts/build_site.mjs --domain roastroom.caameleon.com
+```
+
+The `gh-pages` branch holds the built site for GitHub Pages. To publish an update, build again and push the contents of `site/` to that branch.

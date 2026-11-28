@@ -295,3 +295,10 @@ img, canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 .seat.absent { visibility: hidden; }
 .nameplate.absent { opacity: .35; }
 .nameplate .meta { position: static; grid-column: 1 / -1; justify-content: flex-start; margin: 1px 0 0; }
+
+/* language switch, and the public demo's call to action */
+.lang { min-width: 38px; color: var(--accent); }
+a.ghost { display: inline-block; text-decoration: none; }
+.waiting .convene { padding: 10px 14px; }
+.guide a { color: var(--accent); }
+.waiting { gap: 8px; }

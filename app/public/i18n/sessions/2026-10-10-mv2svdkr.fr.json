@@ -1,0 +1,90 @@
+{
+ "1": {
+  "title": "Premier commercial ou continuer à vendre soi-même",
+  "decision": "Le fondateur doit-il recruter un commercial à temps plein, prendre un closer à temps partiel payé à la commission, ou continuer à assurer tous les appels de vente pendant six mois de plus ?",
+  "options": [
+   { "label": "Recruter un commercial à temps plein à 120 000 $ de fixe" },
+   { "label": "Prendre un closer à temps partiel, payé uniquement à la commission" },
+   { "label": "Continuer à vendre soi-même pendant six mois de plus" }
+  ]
+ },
+ "8": { "parsed": { "call": "Prends B, mais comme un essai payé : enregistre d'abord tes appels, puis confie à un closer les appels avec les prospects qualifiés. Garde pour l'instant les appels de découverte et les discussions de prix." } },
+ "9": { "parsed": { "call": "Option B, mais enregistre chaque appel ce mois-ci, écris le script, et paie le closer sur l'argent encaissé." } },
+ "10": { "parsed": { "call": "Prends le closer à la commission, payé uniquement sur l'argent encaissé et avec un plafond, et utilise les heures libérées du fondateur pour écrire le guide de vente." } },
+ "11": { "parsed": { "call": "Continue à vendre toi-même, mais réduis les 20 heures en filtrant mieux qui obtient un appel, et consacre le temps gagné à comprendre pourquoi la croissance n'est que de 5 % par mois." } },
+ "14": {
+  "cruxes": [
+   {
+    "question": "Une croissance de 5 % par mois, est-ce un problème de demande que le fondateur doit résoudre lui-même en appel, ou un problème de capacité que des vendeurs en plus peuvent régler ?",
+    "sides": [
+     { "position": "Problème de demande. 5 % par mois montre que le fondateur n'a pas encore trouvé ce qui marche. La réponse est dans ses propres appels : les déléguer la cache." },
+     { "position": "Problème de capacité et d'énergie. Le fondateur s'épuise à 20 heures d'appels par semaine : en retirer une partie protège la croissance et libère du temps." }
+    ]
+   },
+   {
+    "question": "Peut-on confier la vente à quelqu'un d'autre avant d'avoir un guide de vente écrit ?",
+    "sides": [
+     { "position": "Non. À ce stade, les fondateurs doivent vendre eux-mêmes. Un closer n'apprend rien au fondateur et peut griller des prospects." },
+     { "position": "Oui, sous une forme limitée. Enregistrer les appels, écrire le script, déléguer les prospects moyens ou qualifiés, et garder la découverte, le prix et les meilleurs prospects." }
+    ]
+   }
+  ]
+ },
+ "21": { "parsed": { "disagreeLine": "Graham. Son argument : 5 % de croissance, c'est un problème de demande, donc le fondateur doit continuer à vendre. Je dis que c'est les deux. À environ 300 000 $ par an, le fondateur approche du premier seuil de douleur du triplement (S028), et \"Entrepreneurs will not grow into pain.\" (S014) Vingt heures d'appels par semaine, c'est le travail rouge, et on ne diagnostique pas la demande quand on est épuisé. Retire les appels de premier contact et passe ces heures à étudier pourquoi la croissance n'est que de 5 %. Rester ainsi six mois de plus, c'est échouer à la Buyback Loop." } },
+ "22": { "parsed": { "disagreeLine": "Graham. Son argument : 5 % de croissance est un signal de demande et le fondateur doit rester en appel pour trouver la réponse. La réponse est dans les appels, pas dans le fait d'y assister en direct. Enregistre-les et tu obtiens les objections et le script sans y passer 20 heures par semaine. Et 5 %, c'est 1 250 $ de MRR par mois, donc un faible volume, et \"what presents as volatility is typically a symptom of low volume.\" (S052) S'épuiser fait aussi moins bien vendre, donc l'option C coûte deux fois." } },
+ "23": { "parsed": { "disagreeLine": "Graham. Son argument : 5 % de croissance est un problème de demande, et on ne s'en sort pas en recrutant pour vendre à sa place. C'est en partie vrai, mais il manque le coût de son option C. C ne coûte pas d'argent, mais elle coûte l'énergie du fondateur, l'actif le plus rare de l'entreprise. Un fondateur seul et fatigué est un risque d'homme clé sans arche construite (Noah's Law, S088). Le risque que Graham cite lui-même, c'est l'épuisement. Réduire les appels est le remède, et B est la façon la moins chère de le faire. Ne rien faire est une bonne stratégie quand la perte possible est plafonnée. Ici, la perte possible, c'est que le fondateur abandonne." } },
+ "24": { "parsed": { "disagreeLine": "Hormozi. Leur argument : déléguer les prospects moyens, écrire le script, payer sur l'argent encaissé. Ma réponse : les prospects moyens sont ceux qui t'apprennent pourquoi la croissance est à 5 %. Ce sont les gens qui n'ont pas acheté. Un closer sans guide de vente obtient la moitié de ton taux de signature, et tu ne peux pas savoir si ce sont les prospects ou le closer qui sont mauvais. C'est du bruit, pas de l'apprentissage. \"You have to do sales yourself initially.\" (S096)" } },
+ "28": {
+  "verdict": {
+   "call": "Choisis B, un closer à temps partiel payé à la commission, mais seulement après 30 jours passés à enregistrer chaque appel et à écrire le script. Garde pour toi la découverte, le prix et tes meilleurs prospects. Ne recrute pas le commercial à 120 000 $.",
+   "why": [
+    { "point": "Continuer ainsi six mois de plus est la voie la plus risquée, pas la plus sûre. Un fondateur seul et épuisé vend moins bien et peut abandonner. Vingt heures d'appels par semaine, c'est le premier travail dont il faut se libérer." },
+    { "point": "L'option C ne coûte pas d'argent mais dépense l'énergie du fondateur, l'actif le plus rare ici. Un closer à la commission a un coût plafonné et la décision se défait facilement. Un commercial à 10 000 $ par mois représente environ 40 % du MRR, met 3 à 6 mois à être opérationnel, et la trésorerie disponible est inconnue. A est donc la seule option avec un risque de ruine possible." },
+    { "point": "Un closer sans guide de vente grille des prospects. Aucun closer ne touche un prospect réel tant que les appels ne sont pas enregistrés et que le processus n'est pas assez bien écrit pour qu'un nouveau fasse 70 à 80 % du chemin avec les seuls documents." },
+    { "point": "Le fondateur garde la découverte, le prix et l'analyse des ventes perdues, car c'est là qu'on apprend pourquoi la croissance n'est que de 5 %. Au début, les fondateurs doivent vendre eux-mêmes : seuls les appels de routine sont délégués." },
+    { "point": "Paie le closer uniquement sur l'argent encaissé et juge-le sur le volume, pas sur cinq appels. Vérifie la rétention avant d'accuser la vente, car une croissance sans rétention du revenu ne vaut rien." }
+   ],
+   "fights": [
+    {
+     "crux": "5 % de croissance par mois : problème de demande ou problème de capacité ?",
+     "story": "Graham a dit demande : la réponse est dans les appels du fondateur, surtout ceux qui sont perdus. Martell, Hormozi et Buffett ont dit capacité et énergie, même si Hormozi et Buffett ont admis que c'est peut-être les deux et que le brief ne permet pas de trancher. Graham a bougé : il accepte qu'un essai de closer plafonné coûte peu et que l'épuisement est un vrai risque d'abandon. Le désaccord se résout par un partage : le fondateur garde les appels où l'on apprend la demande (découverte, prix, ventes perdues) et délègue les appels de routine. La question se tranche par les données, en comptant les prospects qualifiés restés sans réponse."
+    },
+    {
+     "crux": "Peut-on déléguer la vente avant d'avoir un guide de vente écrit ?",
+     "story": "Graham a dit non. Martell, Hormozi et Buffett ont dit oui, sous une forme limitée. Ces trois-là ont bougé : tous conditionnent le closer à des appels enregistrés et à un script écrit, après que Graham a montré que la vraie perte vient d'un closer non formé. Graham a bougé aussi : il accepte un essai de closer une fois réunis 30 jours d'enregistrements et les raisons des ventes perdues. Résultat : aucun prospect réel pour le closer avant environ quatre semaines d'enregistrements et un script terminé."
+    }
+   ],
+   "minority": {
+    "quote": "les prospects moyens sont ceux qui t'apprennent pourquoi la croissance est à 5 %. Ce sont les gens qui n'ont pas acheté.",
+    "would_have_to_be_true": "La croissance est bloquée par un problème de demande ou d'offre non résolu, et aucun prospect qualifié ne reste sans réponse : confier des appels à un closer ne ferait alors qu'ajouter du bruit."
+   },
+   "conditions": [
+    "Enregistrer chaque appel de vente pendant 30 jours avant que le closer ne prenne un prospect réel.",
+    "Noter les cinq principales objections et les principales raisons de ventes perdues à partir de ces enregistrements.",
+    "Écrire un script de vente assez bon pour qu'un nouveau atteigne 70 à 80 % avec les seuls documents.",
+    "Payer le closer uniquement sur l'argent encaissé, avec une reprise de commission pour les clients qui partent dans les 90 jours.",
+    "Le fondateur garde tous les appels de découverte, les appels de prix et les meilleurs prospects. Le closer ne reçoit que les prospects qualifiés moyens.",
+    "Le fondateur écoute chaque semaine les appels enregistrés du closer.",
+    "Compter les prospects qualifiés restés sans réponse ou traités en retard, et vérifier la rétention du revenu, avant que le closer ne commence.",
+    "Pas de commercial à temps plein à 120 000 $ de fixe pendant cette période."
+   ],
+   "next_steps": [
+    { "when": "Cette semaine", "action": "Commence à enregistrer chaque appel de vente. Reprends les prospects des 60 derniers jours et compte les prospects qualifiés restés sans réponse ou qui ont trop attendu. Vérifie le taux de départ et la rétention nette du revenu." },
+    { "when": "Semaines 1 à 4", "action": "Note les objections et les raisons des ventes perdues après chaque appel. Rédige le script et une définition d'une page d'un prospect qualifié." },
+    { "when": "Semaine 3", "action": "Publie l'offre de closer à la commission, payé sur l'argent encaissé avec une reprise à 90 jours. Sélectionne des gens qui ont déjà vendu à ta taille de contrat." },
+    { "when": "Semaine 5", "action": "Le closer démarre sur les prospects qualifiés moyens uniquement. Le fondateur garde la découverte, le prix et les meilleurs prospects." },
+    { "when": "Chaque semaine à partir de la semaine 5", "action": "Écoute les appels enregistrés du closer et compare son taux de signature, la taille des contrats et les départs avec les chiffres du fondateur." },
+    { "when": "Après le 20e appel du closer", "action": "Fais le contrôle d'arrêt. Puis décide s'il faut augmenter la part de prospects du closer." }
+   ],
+   "cheapest_test": "Compte les prospects qualifiés des 60 derniers jours restés sans réponse ou traités en retard, et enregistre les 10 prochains appels. Ça ne coûte rien. Si des prospects sont perdus, c'est un problème de capacité et un closer aide. Sinon, le fondateur doit consacrer les heures libérées aux prospects et à l'offre.",
+   "kill_criteria": "Arrête le closer si son taux de signature est inférieur à la moitié de celui du fondateur après 20 appels, si ses clients partent dans les 90 jours plus souvent que ceux du fondateur, ou si aucun closer compétent n'accepte le poste parce que les contrats sont trop petits. Si la croissance du MRR passe sous 5 % par mois pendant deux mois de suite durant l'essai, reprends les prospects et réexamine.",
+   "revisit": "Après le 20e appel du closer ou 90 jours, selon ce qui arrive en premier. Ne rouvre la question du commercial à temps plein que lorsque le guide de vente a fait ses preuves, que des prospects qualifiés restent clairement sans réponse, et que le MRR peut supporter un recrutement à 10 000 $ par mois sans mettre la trésorerie en danger."
+  },
+  "seats": [
+   { "oneLine": "Oui sous conditions pour B, après quatre semaines d'enregistrement" },
+   { "oneLine": "Oui sous conditions pour B" },
+   { "oneLine": "Oui sous conditions (pour B, avec conditions préalables)" },
+   { "oneLine": "Oui sous conditions pour C pendant 30 jours, avec appels enregistrés et filtrés, puis un essai de closer à la commission sur les prospects moyens. Pas de commercial à temps plein." }
+  ]
+ }
+}

@@ -9,3 +9,6 @@ build/
 sessions/*
 !sessions/.gitkeep
 !sessions/*example*/
+
+# the public demo site, built by `npm run build:site`
+site/

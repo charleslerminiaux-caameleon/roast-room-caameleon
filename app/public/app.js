@@ -1,5 +1,10 @@
 import { downloadVerdictPdf } from "./pdf.js";
-import { drawWall, animateWall, GROUND } from "./scene.js";
+import { drawWall, animateWall } from "./scene.js";
+import { t, lang, setLang, isStatic, REPO, localSeat, translatePage, overlay } from "./i18n.js";
+
+// Every call to the server goes through here. On the public demo site there is no server:
+// the same answers were saved as JSON files when the site was built.
+const api = (p) => fetch(isStatic ? `/api/${p}.json` : `/api/${p}`).then((x) => x.json());
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -12,47 +17,38 @@ const SAMPLES = [
   ["Quit my job?", "I make $180k a year at a tech company. My side business (a paid newsletter) makes $6k a month and grew 8% a month this year. I have 9 months of expenses saved. Should I quit now, quit in 6 months, or keep both and hire a writer?"],
 ];
 
-const EXAMPLE = "I run a coaching business at $30k a month with 15 clients at $2,000 each. Should I raise to $3,500 for everyone, raise for new clients only, or keep $2,000? Close rate is about 50% and I have $40k in the bank. Success is $45k a month by March. I'm leaning toward raising for everyone because I'm underpaid.";
+const EXAMPLE = t("I run a coaching business at $30k a month with 15 clients at $2,000 each. Should I raise to $3,500 for everyone, raise for new clients only, or keep $2,000? Close rate is about 50% and I have $40k in the bank. Success is $45k a month by March. I'm leaning toward raising for everyone because I'm underpaid.");
 
 // The how-to, shown in the side panel while the room is empty and in "How it works".
+const li = (...keys) => keys.map((k) => `<li><span>${t(k)}</span></li>`).join("");
 const GUIDE = `
   <div class="guide">
     <div class="guide-sec">
-      <h4>How to use the Roast Room</h4>
+      <h4>${t("How to use the Roast Room")}</h4>
+      ${isStatic ? `<p class="note" style="margin:0 0 8px">${t("This is a demo. To bring your own decision:")}</p>` : ""}
       <ol>
-        <li><span>Open Claude Code in this folder.</span></li>
-        <li><span>Type <code>/roast-room</code> and your decision.</span></li>
-        <li><span>Pick your advisors (the Chair recommends a board) and answer its questions. Then watch the council argue it out here.</span></li>
-        <li><span>When the verdict lands, download it as a PDF.</span></li>
+        ${isStatic ? `<li><span>${t("Get Roast Room from GitHub.")} <a href="${REPO}" target="_blank" rel="noopener">${t("Download the project")}</a></span></li>` : ""}
+        ${li(isStatic ? "Open Claude Code in the project folder." : "Open Claude Code in this folder.", "Type <code>/roast-room</code> and your decision.", "Pick your advisors (the Chair recommends a board) and answer its questions. Then watch the council argue it out here.", "When the verdict lands, download it as a PDF.")}
       </ol>
     </div>
     <div class="guide-sec">
-      <h4>What to put in your question</h4>
+      <h4>${t("What to put in your question")}</h4>
       <ul>
-        <li><span><b>The decision</b> in one line.</span></li>
-        <li><span><b>Your options.</b> Two or three. "Keep doing what I do now" counts.</span></li>
-        <li><span><b>Your numbers.</b> Revenue, cash, and team size.</span></li>
-        <li><span><b>Your limits.</b> Deadline, hours, and budget.</span></li>
-        <li><span><b>What success looks like</b>, and by when.</span></li>
-        <li><span><b>Which way you're leaning</b>, and why. The council tests it.</span></li>
+        ${li("<b>The decision</b> in one line.", "<b>Your options.</b> Two or three. \"Keep doing what I do now\" counts.", "<b>Your numbers.</b> Revenue, cash, and team size.", "<b>Your limits.</b> Deadline, hours, and budget.", "<b>What success looks like</b>, and by when.", "<b>Which way you're leaning</b>, and why. The council tests it.")}
       </ul>
-      <p class="note" style="margin-top:8px">Left something out? The Chair asks before the council starts.</p>
+      <p class="note" style="margin-top:8px">${t("Left something out? The Chair asks before the council starts.")}</p>
     </div>
     <div class="guide-sec">
-      <h4>Example</h4>
+      <h4>${t("Example")}</h4>
       <div class="example">
         <p><code>/roast-room</code> ${EXAMPLE.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>
-        <button class="ghost" type="button" data-copy-example>Copy this example</button>
+        <button class="ghost" type="button" data-copy-example>${t("Copy this example")}</button>
       </div>
     </div>
     <div class="guide-sec">
-      <h4>Good to know</h4>
+      <h4>${t("Good to know")}</h4>
       <ul>
-        <li><span><b>Pick your council:</b> the Chair recommends the advisors that fit your question and asks you to confirm. Add or drop anyone.</span></li>
-        <li><span><b>Full council:</b> 5 to 7 advisors, 3 rounds. For big calls that are hard to undo.</span></li>
-        <li><span><b>Quick:</b> add <code>--quick</code> for 4 advisors and 2 rounds. Uses far less of your plan.</span></li>
-        <li><span><b>Every council is saved.</b> Open Past sessions to replay one or download its PDF.</span></li>
-        <li><span><b>Add an advisor:</b> type <code>/newroaster</code> and a name. Change your default board with <code>/roast-room board</code>.</span></li>
+        ${li("<b>Pick your council:</b> the Chair recommends the advisors that fit your question and asks you to confirm. Add or drop anyone.", "<b>Full council:</b> 5 to 7 advisors, 3 rounds. For big calls that are hard to undo.", "<b>Quick:</b> add <code>--quick</code> for 4 advisors and 2 rounds. Uses far less of your plan.", "<b>Every council is saved.</b> Open Past sessions to replay one or download its PDF.", "<b>Add an advisor:</b> type <code>/newroaster</code> and a name. Change your default board with <code>/roast-room board</code>.")}
       </ul>
     </div>
   </div>`;
@@ -66,7 +62,7 @@ const portrait = (key, shape = "base") => {
   return have[shape] || have.base || `/portraits/_unknown-${shape === "face" ? "face" : "base"}.png`;
 };
 const avatar = (key) => state.byKey[key]?.portraits?.face || "/portraits/_unknown-face.png";
-const ROUND_NAME = ["", "Opening", "Debate", "Vote"];
+const ROUND_NAME = ["", t("Opening"), t("Debate"), t("Vote")];
 
 const state = {
   seats: [], byKey: {}, board: [], table: [], session: null, options: [], weights: {}, active: [], round: 0,
@@ -75,9 +71,13 @@ const state = {
 
 // ------------------------------------------------------------- boot
 async function boot() {
+  translatePage();
+  const lb = $("#langBtn"); lb.textContent = lang === "fr" ? "EN" : "FR"; lb.title = lang === "fr" ? "English" : "Français";
+  lb.addEventListener("click", () => setLang(lang === "fr" ? "en" : "fr"));
+  if (isStatic) { $("#waiting").hidden = true; $("#waiting").id = "waitingLocal"; $("#demo").id = "waiting"; $("#historyDialog h3").textContent = t("Example councils"); $("#historyDialog .muted").textContent = t("Pick a council and watch it play."); $("#historyBtn").textContent = t("Example councils"); $("#demoRepo").href = REPO; }
   const r = await refreshSeats();
   state.runner = r.runner;
-  if (r.runner === "api" && !r.hasKey) toast("No ANTHROPIC_API_KEY found in .env. Add it and restart the server.");
+  if (r.runner === "api" && !r.hasKey) toast(t("No ANTHROPIC_API_KEY found in .env. Add it and restart the server."));
   renderSeats(state.board);
   renderSamples();
   bindUI();
@@ -87,17 +87,18 @@ async function boot() {
   reset();
   typeIn($("#composer h2"));
   typeIn($("#waiting h2"));
-  const ss = await fetch("/api/sessions").then((x) => x.json());
-  if (ss.running) attach(ss.running);
+  const ss = await api("sessions");
+  if (isStatic) { const want = new URLSearchParams(location.search).get("play"); if (want && ss.sessions.some((x) => x.id === want)) replay(want); }
+  else if (ss.running) attach(ss.running);
   else if (ss.live) attach(ss.live);
-  refreshUsage();
-  setInterval(watchForLive, 2500);
+  if (!isStatic) { refreshUsage(); setInterval(watchForLive, 2500); }
   setInterval(tickWait, 1000);
 }
 
 // The roster (every seat, plus the default board) comes from the skill's roster.json.
 async function refreshSeats() {
-  const r = await fetch("/api/seats").then((x) => x.json());
+  const r = await api("seats");
+  r.seats = r.seats.map(localSeat);
   state.seats = r.seats;
   state.byKey = Object.fromEntries(r.seats.map((s) => [s.key, s]));
   state.board = (r.board?.default || []).filter((k) => state.byKey[k]);
@@ -108,7 +109,7 @@ async function refreshSeats() {
 // a council started in Claude Code shows up here on its own
 const seenLive = new Set();
 async function watchForLive() {
-  const ss = await fetch("/api/sessions").then((x) => x.json()).catch(() => null);
+  const ss = await api("sessions").catch(() => null);
   const id = ss?.live || ss?.running;
   if (!id || seenLive.has(id) || id === state.session) return;
   seenLive.add(id);
@@ -145,7 +146,7 @@ function renderSeats(keys) {
   state.table = want;
   const seats = want.map((k) => state.byKey[k]);
   $("#seats").innerHTML = seats.map((s, i) => `
-    <div class="seat" id="seat-${s.key}" data-seat="${s.key}" style="--d:-${(i * 1.7) % 6}s" tabindex="0" role="button" aria-label="${esc(s.name)}, ${esc(s.pillar)}. Open card.">
+    <div class="seat" id="seat-${s.key}" data-seat="${s.key}" style="--d:-${(i * 1.7) % 6}s" tabindex="0" role="button" aria-label="${esc(t("{0}, {1}. Open card.", s.name, s.pillar))}">
       <div class="think" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="bust" data-shape="base">${SHAPES.map((sh) => `<img class="${sh}" src="${portrait(s.key, sh)}" alt="" draggable="false">`).join("")}</div>
     </div>`).join("");
@@ -155,7 +156,7 @@ function renderSeats(keys) {
       <b>${esc(s.short)}</b>
       <small>${esc(s.pillar)}</small>
       <span class="life"><i></i></span>
-      <div class="meta"><span class="pips" title="Weight on this decision"></span><span class="chip" hidden></span><span class="score" hidden></span></div>
+      <div class="meta"><span class="pips" title="${esc(t("Weight on this decision"))}"></span><span class="chip" hidden></span><span class="score" hidden></span></div>
     </div>`).join("");
   layoutStage();
   startBlinking();
@@ -216,13 +217,13 @@ function bindUI() {
   $("#composer").addEventListener("submit", async (e) => {
     e.preventDefault();
     const prompt = $("#prompt").value.trim();
-    if (prompt.length < 10) return toast("Give the council a real decision, at least a sentence.");
+    if (prompt.length < 10) return toast(t("Give the council a real decision, at least a sentence."));
     const mode = $('input[name="mode"]:checked').value;
     $("#convene").disabled = true;
     const r = await fetch("/api/council", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt, mode }) });
     const j = await r.json();
     $("#convene").disabled = false;
-    if (!r.ok) return toast(j.error || "Could not start the council.");
+    if (!r.ok) return toast(j.error || t("Could not start the council."));
     attach(j.id);
   });
   const openFrom = (e) => { const b = e.target.closest("[data-seat]"); if (b) openCard(b.dataset.seat); };
@@ -232,11 +233,12 @@ function bindUI() {
   $("#feed").addEventListener("click", (e) => { const c = e.target.closest(".feed-card"); if (c) openCard(c.dataset.seat, Number(c.dataset.round)); });
   $("#waitHistory").addEventListener("click", openHistory);
   $("#waitGuide").addEventListener("click", openGuide);
+  $("#demoPlay").addEventListener("click", openHistory);
   $("#guideBtn").addEventListener("click", openGuide);
   document.addEventListener("click", async (e) => {
     if (e.target.closest("[data-copy-example]")) {
-      try { await navigator.clipboard.writeText("/roast-room " + EXAMPLE); toast("Copied. Paste it into Claude Code."); }
-      catch { toast("Copy didn't work here. Select the text and copy it."); }
+      try { await navigator.clipboard.writeText("/roast-room " + EXAMPLE); toast(t("Copied. Paste it into Claude Code.")); }
+      catch { toast(t("Copy didn't work here. Select the text and copy it.")); }
     }
     if (e.target.closest("[data-pdf]")) savePdf(e.target.closest("[data-pdf]"));
   });
@@ -290,7 +292,7 @@ const player = {
   reset() { this.epoch++; this.q.length = 0; this.fast = true; this.flushTimers(); this.busy = false; this.fast = false; this.info(); },
   info() {
     const waiting = this.q.filter((e) => e.type === "seat_done").length;
-    $("#queueInfo").textContent = waiting ? `${waiting} lines up next` : "";
+    $("#queueInfo").textContent = waiting ? t("{0} lines up next", waiting) : "";
   },
 };
 
@@ -298,7 +300,7 @@ const player = {
 function reset() {
   state.es?.close();
   player.reset();
-  Object.assign(state, { session: null, options: [], weights: {}, active: [], round: 0, cards: { 1: {}, 2: {}, 3: {} }, replaying: false, verdict: null, links: [], speaking: null, setup: null, wait: null });
+  Object.assign(state, { session: null, options: [], weights: {}, active: [], round: 0, cards: { 1: {}, 2: {}, 3: {} }, replaying: false, translated: false, verdict: null, links: [], speaking: null, setup: null, wait: null });
   hideWait();
   $("#stage").classList.remove("live");
   $("#topic").hidden = true;
@@ -310,7 +312,7 @@ function reset() {
   $("#playbar").hidden = true;
   $("#newBtn").hidden = true;
   $("#verdictSheet").hidden = true;
-  $("#panelHead").textContent = "Getting started";
+  $("#panelHead").textContent = t("Getting started");
   $("#feed").innerHTML = GUIDE;
   $$(".vote").forEach((b) => b.remove());
   renderSeats(state.board);
@@ -328,10 +330,10 @@ function begin(id) {
   $("#waiting").hidden = true;
   $("#newBtn").hidden = false;
   $("#playbar").hidden = false;
-  $("#panelHead").textContent = "Key points";
-  $("#feed").innerHTML = '<div class="empty">One line per seat as the council talks. Click a seat to read its full card.</div>';
+  $("#panelHead").textContent = t("Key points");
+  $("#feed").innerHTML = `<div class="empty">${t("One line per seat as the council talks. Click a seat to read its full card.")}</div>`;
   $("#stage").classList.add("live");
-  chairSays("The council is taking their seats", { dots: true });
+  chairSays(t("The council is taking their seats"), { dots: true });
 }
 
 function attach(id) {
@@ -343,7 +345,7 @@ function attach(id) {
     if (ev.type === "end") { es.close(); refreshUsage(); return; }
     if (ev.type === "delta") return; // seats speak from their finished cards
     if (ev.type === "usage") return refreshUsage();
-    if (ev.type === "seat_error") return toast(`${state.byKey[ev.seat].short} hit an error: ${ev.error}`);
+    if (ev.type === "seat_error") return toast(t("{0} hit an error: {1}", state.byKey[ev.seat].short, ev.error));
     player.push(ev);
   };
   es.onerror = () => { /* the browser retries; the server replays from the start */ };
@@ -370,7 +372,7 @@ async function handle(ev) {
       feedPhase(ev.label);
       const thinking = ["setup", "cruxes", "draft", "verdict"].includes(ev.phase);
       if (thinking || ev.phase === "skip3") {
-        chairSays(ev.label.replace(/^The Chair is /, "").replace(/^./, (c) => c.toUpperCase()), { dots: thinking });
+        chairSays(lang === "fr" ? t(ev.label) : ev.label.replace(/^The Chair is /, "").replace(/^./, (c) => c.toUpperCase()), { dots: thinking });
         await player.sleep(1400);
       }
       break;
@@ -383,7 +385,7 @@ async function handle(ev) {
     case "cruxes": await onCruxes(ev); break;
     case "draft": await onDraft(ev.draft); break;
     case "verdict": state.wait = null; onVerdict(ev); break;
-    case "error": state.wait = null; toast(`The council stopped: ${ev.error}`); chairSays(`The council stopped: ${ev.error}`); break;
+    case "error": state.wait = null; toast(t("The council stopped: {0}", ev.error)); chairSays(t("The council stopped: {0}", ev.error)); break;
   }
 }
 
@@ -406,9 +408,9 @@ async function onSetup(ev) {
     const pl = $(`#plate-${s.key}`);
     pl.classList.toggle("absent", absent);
     const w = ev.weights[s.key]?.weight || 1;
-    pl.title = `Weight ${w} of 3: ${ev.weights[s.key]?.reason || ""}`;
+    pl.title = t("Weight {0} of 3: {1}", w, ev.weights[s.key]?.reason || "");
   }
-  chairSays(ev.title, { tag: ev.mode === "quick" ? "Quick council" : "Full council" });
+  chairSays(ev.title, { tag: t(ev.mode === "quick" ? "Quick council" : "Full council") });
 }
 
 function updateOptions(scores) {
@@ -427,7 +429,7 @@ function onRoundStart(round) {
   state.links = [];
   drawLinks();
   $("#cruxes").hidden = true;
-  chairSays(`${["", "Round 1: opening positions", "Round 2: the debate", "Round 3: the vote"][round]}`, { dots: true, tag: "The floor is open" });
+  chairSays(t(["", "Round 1: opening positions", "Round 2: the debate", "Round 3: the vote"][round]), { dots: true, tag: t("The floor is open") });
 }
 
 // ------------------------------------------------------------- talking
@@ -487,7 +489,7 @@ function captionFor(who) {
   const s = state.byKey[who];
   $("#capAv").className = `cap-av${s ? "" : " chair"}`;
   $("#capAv").innerHTML = `<img src="${s ? avatar(who) : "/brand/flame-128.png"}" alt="">`;
-  $("#capWho").textContent = s ? s.name : "The Chair";
+  $("#capWho").textContent = s ? s.name : t("The Chair");
 }
 
 function chairSays(text, { dots = false, tag = "" } = {}) {
@@ -549,24 +551,24 @@ async function onSeatDone(ev) {
   const line = lineFor(round, parsed);
   let tag = ROUND_NAME[round], sub = "", target = null;
   if (round === 1) {
-    tag = `${stanceWord(parsed.stance)}${top ? ` · backs ${top.id} (${top.v}/10)` : ""}`;
+    tag = top ? t("{0} · backs {1} ({2}/10)", stanceWord(parsed.stance), top.id, top.v) : stanceWord(parsed.stance);
   } else if (round === 2) {
     const tgt = parsed.disagreeWith ? state.byKey[parsed.disagreeWith] : null;
     if (tgt) {
       target = tgt.key;
-      tag = `Pushes back on ${tgt.short}`;
+      tag = t("Pushes back on {0}", tgt.short);
       state.links = state.links.filter((l) => l.from !== seat);
       state.links.push({ from: seat, to: tgt.key });
       drawLinks();
     }
-    sub = /^yes/i.test(parsed.moved) ? "Changed position" : "";
+    sub = /^yes/i.test(parsed.moved) ? t("Changed position") : "";
   } else {
     const v = parsed.vote || "endorse";
-    tag = `Votes ${v}`;
+    tag = t("Votes {0}", t(v));
 
   }
   feedCard(round, seat, parsed);
-  await speak(seat, line || "I'll put it in my card.", { tag, target, sub });
+  await speak(seat, line || t("I'll put it in my card."), { tag, target, sub });
 
   const pl = $(`#plate-${seat}`);
   const chip = $(".chip", pl);
@@ -574,24 +576,24 @@ async function onSeatDone(ev) {
   chip.className = "chip";
   if (round === 3) {
     const v = parsed.vote || "endorse";
-    chip.textContent = v;
+    chip.textContent = t(v);
     chip.classList.add(v);
     $(`#seat-${seat} .vote`)?.remove();
     const stamp = document.createElement("div");
     stamp.className = `vote ${v}`;
-    stamp.textContent = v.toUpperCase();
+    stamp.textContent = t(v).toUpperCase();
     $(`#seat-${seat}`).appendChild(stamp);
   } else chip.textContent = stanceWord(parsed.stance);
-  if (top) { const sc = $(".score", pl); sc.hidden = false; sc.textContent = `${top.id} ${top.v}`; sc.title = `Highest score: option ${top.id}`; $(".life i", pl).style.width = `${Math.max(8, Math.min(100, top.v * 10))}%`; }
+  if (top) { const sc = $(".score", pl); sc.hidden = false; sc.textContent = `${top.id} ${top.v}`; sc.title = t("Highest score: option {0}", top.id); $(".life i", pl).style.width = `${Math.max(8, Math.min(100, top.v * 10))}%`; }
   setSpeaker(null);
   void s;
 }
 
-function stanceWord(t = "") {
-  const m = t.match(/strong yes|conditional yes|strong no|yes|no/i);
-  if (!m) return "Spoke";
+function stanceWord(stance = "") {
+  const m = stance.match(/strong yes|conditional yes|strong no|yes|no/i);
+  if (!m) return t("Spoke");
   const w = m[0].toLowerCase();
-  return w === "conditional yes" ? "Yes, if" : w[0].toUpperCase() + w.slice(1);
+  return t(w === "conditional yes" ? "Yes, if" : w[0].toUpperCase() + w.slice(1));
 }
 
 function topOption(scores = {}) {
@@ -606,20 +608,20 @@ async function onCruxes(ev) {
   $("#caption").hidden = true;
   const c = $("#cruxes");
   c.hidden = false;
-  c.innerHTML = `<div class="head">${ev.unanimous ? "Too much agreement. The Chair pushes back." : "What they're fighting about"}</div>` +
+  c.innerHTML = `<div class="head">${t(ev.unanimous ? "Too much agreement. The Chair pushes back." : "What they're fighting about")}</div>` +
     ev.cruxes.map((x, i) => `<div class="crux" style="animation-delay:${i * 0.18}s"><b>${esc(x.question)}</b><div class="sides">${x.sides.map((sd) => `<span class="side"><span class="faces">${sd.seats.filter((k) => state.byKey[k]).map(face).join("")}</span>${esc(shorten(sd.position, 48))}</span>`).join("")}</div></div>`).join("");
   const f = document.createElement("div");
   f.className = "feed-note";
-  f.innerHTML = `<b>The fight:</b> ${ev.cruxes.map((x) => esc(x.question)).join(" ")}`;
+  f.innerHTML = `<b>${t("The fight:")}</b> ${ev.cruxes.map((x) => esc(x.question)).join(" ")}`;
   feedAppend(f);
   await player.sleep(3500 + 1800 * ev.cruxes.length);
 }
 
 async function onDraft(d) {
-  chairSays(`Proposal: ${d.label} on option ${d.option}. ${firstSentences(clean(d.recommendation), 140)}`, { tag: "Up for a vote" });
+  chairSays(t("Proposal: {0} on option {1}. {2}", t(d.label), d.option, firstSentences(clean(d.recommendation), 140)), { tag: t("Up for a vote") });
   const f = document.createElement("div");
   f.className = "feed-note";
-  f.innerHTML = `<b>Up for a vote:</b> ${esc(d.label)} on option ${esc(d.option)}.`;
+  f.innerHTML = `<b>${t("Up for a vote:")}</b> ${esc(t("{0} on option {1}.", t(d.label), d.option))}`;
   feedAppend(f);
   await player.sleep(4200);
 }
@@ -652,7 +654,7 @@ function feedAppend(node) {
 function feedPhase(label) {
   const d = document.createElement("div");
   d.className = "feed-phase";
-  d.textContent = label.replace(/^The Chair is /, "Chair: ");
+  d.textContent = lang === "fr" ? t(label).replace(/^Le Président /, t("Chair: ")) : label.replace(/^The Chair is /, "Chair: ");
   feedAppend(d);
 }
 function feedCard(round, seat, parsed) {
@@ -663,7 +665,7 @@ function feedCard(round, seat, parsed) {
   d.dataset.round = round;
   const top = topOption(parsed.optionScores);
   const tgt = parsed.disagreeWith ? state.byKey[parsed.disagreeWith]?.short : "";
-  const what = round === 1 ? `${stanceWord(parsed.stance)}${top ? `, backs ${top.id}` : ""}` : round === 2 ? (tgt ? `vs ${tgt}` : "Debate") : `Votes ${parsed.vote || "endorse"}`;
+  const what = round === 1 ? (top ? t("{0}, backs {1}", stanceWord(parsed.stance), top.id) : stanceWord(parsed.stance)) : round === 2 ? (tgt ? `vs ${tgt}` : t("Debate")) : t("Votes {0}", t(parsed.vote || "endorse"));
   d.innerHTML = `<img class="av" src="${avatar(seat)}" alt=""><div><div class="h">${esc(s.short)}<span class="r">${esc(what)}</span></div><p>${esc(lineFor(round, parsed, 105))}</p></div>`;
   feedAppend(d);
 }
@@ -674,10 +676,10 @@ function openCard(seat, round) {
   const r = round || rounds[0];
   const c = state.cards[r]?.[seat];
   $("#cardBody").innerHTML = `
-    <div class="card-head"><img src="${avatar(seat)}" alt=""><div><div class="label">${esc(s.pillar)}</div><h3>${esc(s.name)}</h3><p class="muted" style="margin:0">Owns the question: ${esc(s.question)}</p></div></div>
+    <div class="card-head"><img src="${avatar(seat)}" alt=""><div><div class="label">${esc(s.pillar)}</div><h3>${esc(s.name)}</h3><p class="muted" style="margin:0">${esc(t("Owns the question: {0}", s.question))}</p></div></div>
     ${rounds.length > 1 ? `<p style="margin:0 0 6px">${rounds.slice().reverse().map((x) => `<button class="ghost" data-r="${x}" style="margin-right:6px">${ROUND_NAME[x]}</button>`).join("")}</p>` : ""}
-    ${c ? `<pre>${esc(c.text)}</pre>${c.quotes.length ? `<ul class="qcheck">${c.quotes.map((q) => `<li class="${q.verified ? "" : "bad"}">"${esc(shorten(q.quote, 110))}" (${q.source}) ${q.verified ? "verified in the brain" : "not found in the brain"}</li>`).join("")}</ul>` : ""}` : `<p class="muted">This seat has not spoken yet.</p>`}
-    <p class="muted" style="font-size:12px">A simulated advisor built from ${esc(s.name)}'s public work. Not the person.</p>`;
+    ${c ? `${state.translated ? `<p class="muted" style="font-size:12px;margin:0 0 6px">${t("The full card is shown as the advisor wrote it, in English.")}</p>` : ""}<pre>${esc(c.text)}</pre>${c.quotes.length ? `<ul class="qcheck">${c.quotes.map((q) => `<li class="${q.verified ? "" : "bad"}">"${esc(shorten(q.quote, 110))}" (${q.source}) ${t(q.verified ? "verified in the brain" : "not found in the brain")}</li>`).join("")}</ul>` : ""}` : `<p class="muted">${t("This seat has not spoken yet.")}</p>`}
+    <p class="muted" style="font-size:12px">${esc(t("A simulated advisor built from {0}'s public work. Not the person.", s.name))}</p>`;
   $$("#cardBody [data-r]").forEach((b) => b.addEventListener("click", () => openCard(seat, Number(b.dataset.r))));
   const dlg = $("#cardDialog");
   if (!dlg.open) dlg.showModal();
@@ -707,63 +709,74 @@ function onVerdict(ev) {
   const short = (t, n) => esc(shorten(clean(t || ""), n));
   const html = `
     <div class="v-top">
-      <div><div class="label">The council's verdict</div><span class="v-label ${labelClass(v.label)}">${esc(v.label)}</span></div>
-      <div class="actions"><button class="pill" type="button" data-pdf>Download PDF</button><button class="ghost" data-close>Back to the table</button></div>
+      <div><div class="label">${t("The council's verdict")}</div><span class="v-label ${labelClass(v.label)}">${esc(t(v.label))}</span></div>
+      <div class="actions"><button class="pill" type="button" data-pdf>${t("Download PDF")}</button><button class="ghost" data-close>${t("Back to the table")}</button></div>
     </div>
     <p class="v-call">${esc(v.call)}</p>
     <div class="v-grid">
-      <div class="v-sec"><h3>Scores</h3><div class="v-opts">${state.options.map((o) => `
+      <div class="v-sec"><h3>${t("Scores")}</h3><div class="v-opts">${state.options.map((o) => `
         <div class="opt ${o.id === v.recommended ? "lead" : ""}"><span class="id">${o.id}</span><span class="label">${esc(o.label)}</span><span class="val">${v.scores[o.id]?.score ?? "-"}</span><span class="bar"><i style="width:${(v.scores[o.id]?.score || 0) * 10}%"></i></span></div>`).join("")}</div>
-        <p class="v-meta">Confidence ${v.confidence ?? "-"}/10${v.votes ? ` · ${v.votes.endorse || 0} endorse, ${v.votes.amend || 0} amend, ${v.votes.dissent || 0} dissent` : ""}</p>
+        <p class="v-meta">${t("Confidence {0}/10", v.confidence ?? "-")}${v.votes ? ` · ${t("{0} endorse, {1} amend, {2} dissent", v.votes.endorse || 0, v.votes.amend || 0, v.votes.dissent || 0)}` : ""}</p>
       </div>
-      <div class="v-sec"><h3>Why</h3><ul class="v-why">${v.why.slice(0, 3).map((w) => { const k = seatKey(w.seat); return `<li>${k ? `<img class="av" src="${avatar(k)}" alt="">` : ""}<span>${short(w.point, 150)}</span></li>`; }).join("")}</ul></div>
-      <div class="v-sec"><h3>Watch out</h3><div class="minority"><div class="who">${mk ? `<img class="av" src="${avatar(mk)}" alt="">` : ""}${esc(seatName(v.minority.seat))}</div><q>${short(v.minority.quote, 170)}</q></div></div>
-      <div class="v-sec"><h3>Next steps</h3><ul class="v-steps">${v.next_steps.slice(0, 3).map((n) => `<li><b>${esc(n.when)}</b> ${short(n.action, 120)}</li>`).join("")}</ul>
-        <p class="v-meta"><b>Kill it if:</b> ${short(v.kill_criteria, 140)}</p></div>
+      <div class="v-sec"><h3>${t("Why")}</h3><ul class="v-why">${v.why.slice(0, 3).map((w) => { const k = seatKey(w.seat); return `<li>${k ? `<img class="av" src="${avatar(k)}" alt="">` : ""}<span>${short(w.point, 150)}</span></li>`; }).join("")}</ul></div>
+      <div class="v-sec"><h3>${t("Watch out")}</h3><div class="minority"><div class="who">${mk ? `<img class="av" src="${avatar(mk)}" alt="">` : ""}${esc(seatName(v.minority.seat))}</div><q>${short(v.minority.quote, 170)}</q></div></div>
+      <div class="v-sec"><h3>${t("Next steps")}</h3><ul class="v-steps">${v.next_steps.slice(0, 3).map((n) => `<li><b>${esc(n.when)}</b> ${short(n.action, 120)}</li>`).join("")}</ul>
+        <p class="v-meta"><b>${t("Kill it if:")}</b> ${short(v.kill_criteria, 140)}</p></div>
     </div>
-    <details class="v-more"><summary>Full detail</summary>
+    <details class="v-more"><summary>${t("Full detail")}</summary>
       <div class="v-grid">
-        <div class="v-sec"><h3>Where they fought</h3><ul>${v.fights.map((f) => `<li><b>${esc(f.crux)}</b> ${esc(f.story)}</li>`).join("")}</ul></div>
-        <div class="v-sec"><h3>Conditions</h3><ol>${v.conditions.map((c) => `<li>${esc(c)}</li>`).join("")}</ol></div>
-        <div class="v-sec v-wide"><h3>Scorecard</h3>
-          <table class="scorecard"><thead><tr><th>Seat</th><th>Weight</th>${state.options.map((o) => `<th>${o.id}</th>`).join("")}<th>Their line</th></tr></thead><tbody>
+        <div class="v-sec"><h3>${t("Where they fought")}</h3><ul>${v.fights.map((f) => `<li><b>${esc(f.crux)}</b> ${esc(f.story)}</li>`).join("")}</ul></div>
+        <div class="v-sec"><h3>${t("Conditions")}</h3><ol>${v.conditions.map((c) => `<li>${esc(c)}</li>`).join("")}</ol></div>
+        <div class="v-sec v-wide"><h3>${t("Scorecard")}</h3>
+          <table class="scorecard"><thead><tr><th>${t("Seat")}</th><th>${t("Weight")}</th>${state.options.map((o) => `<th>${o.id}</th>`).join("")}<th>${t("Their line")}</th></tr></thead><tbody>
           ${seats.map((x) => { const s = state.byKey[x.key]; return `<tr><td><span class="who"><img class="av" src="${avatar(x.key)}" alt="">${esc(s.short)}</span></td><td class="n">${x.weight}</td>${state.options.map((o) => `<td class="n">${x.optionScores?.[o.id] ?? "-"}</td>`).join("")}<td class="line">${short(x.oneLine, 150)}</td></tr>`; }).join("")}
           </tbody></table>
-          <p class="muted" style="font-size:11.5px;margin-top:8px">Weighted by how much each pillar matters here. ${state.options.map((o) => `${o.id}: ${esc(v.scores[o.id]?.math || "")}`).join(" · ")}</p></div>
-        <div class="v-sec"><h3>Cheapest test</h3><p>${esc(v.cheapest_test)}</p><h3>Revisit</h3><p>${esc(v.revisit)}</p></div>
-        <div class="v-sec"><h3>The strongest objection in full</h3><p>${esc(v.minority.quote)}</p><p class="muted">For this to be right: ${esc(v.minority.would_have_to_be_true)}</p></div>
-        ${v.amendments?.length ? `<div class="v-sec v-wide"><h3>Amendments</h3><ul>${v.amendments.map((a) => `<li><b>${esc(seatName(a.seat))}:</b> ${esc(a.amendment)} <span class="tag">${a.adopted ? "Adopted" : "Not adopted"}: ${esc(a.reason)}</span></li>`).join("")}</ul></div>` : ""}
+          <p class="muted" style="font-size:11.5px;margin-top:8px">${t("Weighted by how much each pillar matters here.")} ${state.options.map((o) => `${o.id}: ${esc(v.scores[o.id]?.math || "")}`).join(" · ")}</p></div>
+        <div class="v-sec"><h3>${t("Cheapest test")}</h3><p>${esc(v.cheapest_test)}</p><h3>${t("Revisit")}</h3><p>${esc(v.revisit)}</p></div>
+        <div class="v-sec"><h3>${t("The strongest objection in full")}</h3><p>${esc(v.minority.quote)}</p><p class="muted">${esc(t("For this to be right: {0}", v.minority.would_have_to_be_true))}</p></div>
+        ${v.amendments?.length ? `<div class="v-sec v-wide"><h3>${t("Amendments")}</h3><ul>${v.amendments.map((a) => `<li><b>${esc(seatName(a.seat))}:</b> ${esc(a.amendment)} <span class="tag">${t(a.adopted ? "Adopted" : "Not adopted")}: ${esc(a.reason)}</span></li>`).join("")}</ul></div>` : ""}
       </div>
     </details>
-    <div class="v-foot"><span class="muted">${esc(v.disclaimer)}</span><button class="ghost" data-close>Back to the table</button></div>`;
+    <div class="v-foot"><span class="muted">${esc(t(v.disclaimer))}</span><button class="ghost" data-close>${t("Back to the table")}</button></div>`;
   $("#verdictBody").innerHTML = html;
   const plate = $("#plate");
   plate.hidden = false;
-  plate.innerHTML = `<div class="label">The council's verdict</div><span class="v-label ${labelClass(v.label)}">${esc(v.label)}</span><p>${esc(firstSentences(clean(v.call), 150))}</p><div class="row"><button type="button" id="plateOpen">Read the verdict</button><button type="button" data-pdf>Download PDF</button><button type="button" class="alt" id="plateReplay">Replay this council</button></div>`;
+  plate.innerHTML = `<div class="label">${t("The council's verdict")}</div><span class="v-label ${labelClass(v.label)}">${esc(t(v.label))}</span><p>${esc(firstSentences(clean(v.call), 150))}</p><div class="row"><button type="button" id="plateOpen">${t("Read the verdict")}</button><button type="button" data-pdf>${t("Download PDF")}</button><button type="button" class="alt" id="plateReplay">${t("Replay this council")}</button></div>`;
   $("#plateOpen").addEventListener("click", () => ($("#verdictSheet").hidden = false));
   $("#plateReplay").addEventListener("click", () => replay(state.session));
   $("#playbar").hidden = true;
   const f = document.createElement("div");
   f.className = "feed-note";
-  f.innerHTML = `<b>Verdict: ${esc(v.label)}.</b> ${esc(firstSentences(clean(v.call), 160))}`;
+  f.innerHTML = `<b>${esc(t("Verdict: {0}.", t(v.label)))}</b> ${esc(firstSentences(clean(v.call), 160))}`;
   feedAppend(f);
   setTimeout(() => { if (state.verdict === ev) $("#verdictSheet").hidden = false; }, 1600);
 }
 
 // ------------------------------------------------------------- history + replay
+// A saved council can carry a French version: /i18n/sessions/<id>.fr.json lays the translated
+// lines over its events, and /i18n/sessions/index.fr.json lists the translated titles.
+const frTitles = lang === "fr" ? fetch("/i18n/sessions/index.fr.json").then((x) => (x.ok ? x.json() : {})).catch(() => ({})) : Promise.resolve({});
+async function loadSession(id) {
+  const j = await api(`sessions/${encodeURIComponent(id)}`);
+  const patch = lang === "fr" ? await fetch(`/i18n/sessions/${encodeURIComponent(id)}.fr.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null) : null;
+  return { ...j, events: overlay(j.events, patch), translated: Boolean(patch) };
+}
+
 async function openHistory() {
-  const { sessions } = await fetch("/api/sessions").then((x) => x.json());
+  const { sessions } = await api("sessions");
+  const titles = await frTitles;
   $("#historyList").innerHTML = sessions.length
-    ? sessions.map((s) => `<li><button data-id="${esc(s.id)}"><b>${esc(s.title)}</b><small>${esc(s.id.slice(0, 10))} · ${esc(s.mode)} · ${esc(s.status)}</small></button>${s.status === "done" ? `<button class="pdf" type="button" data-pdf="${esc(s.id)}" title="Download the verdict as a PDF">PDF</button>` : ""}</li>`).join("")
-    : '<li class="muted">No sessions yet. Convene the council once and it shows up here.</li>';
+    ? sessions.map((s) => `<li><button data-id="${esc(s.id)}"><b>${esc(titles[s.id] || s.title)}</b><small>${esc(s.id.slice(0, 10))} · ${esc(t(s.mode))} · ${esc(t(s.status))}${lang === "fr" && !titles[s.id] ? ` · ${t("(in English)")}` : ""}</small></button>${s.status === "done" ? `<button class="pdf" type="button" data-pdf="${esc(s.id)}" title="${esc(t("Download the verdict as a PDF"))}">PDF</button>` : ""}</li>`).join("")
+    : `<li class="muted">${t("No sessions yet. Convene the council once and it shows up here.")}</li>`;
   $$("#historyList button[data-id]").forEach((b) => b.addEventListener("click", () => { $("#historyDialog").close(); replay(b.dataset.id); }));
   $("#historyDialog").showModal();
 }
 
 async function replay(id) {
-  const j = await fetch(`/api/sessions/${encodeURIComponent(id)}`).then((x) => x.json());
+  const j = await loadSession(id);
   begin(id);
   state.replaying = true;
+  state.translated = j.translated;
   for (const ev of j.events) {
     if (["delta", "usage", "seat_error", "end"].includes(ev.type)) continue;
     player.push(ev);
@@ -773,19 +786,20 @@ async function replay(id) {
 // ------------------------------------------------------------- waiting on Claude Code
 // A live council goes quiet for minutes while the seats write in parallel. Instead of a
 // frozen table, say what is happening, how long it has been, and what each seat is weighing.
-const SAME_TIME = "The advisors all write at the same time in Claude Code. Their lines play here as soon as the round is in.";
+const SAME_TIME = t("The advisors all write at the same time in Claude Code. Their lines play here as soon as the round is in.");
 function waitCopy(phase) {
   const n = state.setup?.mode === "quick" ? 2 : 3;
-  return {
+  const copy = {
     setup: ["Setting the table", "The Chair is seating the council.", ""],
-    round1: ["Round 1 of " + n, "The advisors are writing their opening positions.", SAME_TIME],
-    round2: ["Round 2 of " + n, "The advisors are reading each other's openings and firing back.", SAME_TIME],
-    round3: ["Round 3 of " + n, "The advisors are voting on the Chair's proposal.", SAME_TIME],
+    round1: [1, "The advisors are writing their opening positions.", SAME_TIME],
+    round2: [2, "The advisors are reading each other's openings and firing back.", SAME_TIME],
+    round3: [3, "The advisors are voting on the Chair's proposal.", SAME_TIME],
     cruxes: ["Between rounds", "The Chair is reading the openings and finding where they disagree.", "The fight shows up here next, then the debate starts."],
     draft: ["Between rounds", "The Chair is turning the debate into a proposal for the vote.", "Next, every advisor votes on it."],
     skip3: ["Last step", "The Chair is scoring the room and writing the verdict.", "When it lands, you can download it as a PDF."],
     verdict: ["Last step", "The Chair is scoring the room and writing the verdict.", "When it lands, you can download it as a PDF."],
   }[phase] || ["Working", "The council is working.", ""];
+  return [typeof copy[0] === "number" ? t("Round {0} of {1}", copy[0], n) : t(copy[0]), t(copy[1]), t(copy[2])];
 }
 const clock = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 
@@ -836,7 +850,7 @@ function tickWait() {
       const s = state.byKey[pending[state.museIdx]];
       muse.classList.add("fade");
       setTimeout(() => {
-        muse.innerHTML = "<b>" + esc(s.short) + "</b> is weighing: " + esc(s.question.replace(/^./, (c) => c.toLowerCase())) + (done ? " · " + done + " of " + seats.length + " in" : "");
+        muse.innerHTML = t("<b>{0}</b> is weighing: {1}", esc(s.short), esc(s.question.replace(/^./, (c) => c.toLowerCase()))) + (done ? t(" · {0} of {1} in", done, seats.length) : "");
         muse.classList.remove("fade");
         $$(".seat").forEach((el) => el.classList.toggle("musing", el.dataset.seat === s.key));
       }, 300);
@@ -860,19 +874,19 @@ async function savePdf(btn) {
   const id = btn.dataset.pdf;
   btn.disabled = true;
   const old = btn.textContent;
-  btn.textContent = "Making PDF...";
+  btn.textContent = t("Making PDF...");
   try {
     let setup = state.setup, verdict = state.verdict;
     if (id) { // a past session from the history list
-      const j = await fetch("/api/sessions/" + encodeURIComponent(id)).then((x) => x.json());
+      const j = await loadSession(id);
       setup = j.events.find((e) => e.type === "setup");
       verdict = [...j.events].reverse().find((e) => e.type === "verdict");
     }
-    if (!setup || !verdict) throw new Error("This council has no verdict yet.");
+    if (!setup || !verdict) throw new Error(t("This council has no verdict yet."));
     await downloadVerdictPdf({ setup, verdict, byKey: state.byKey, id: id || state.session });
   } catch (e) {
     console.error(e);
-    toast("Couldn't make the PDF: " + (e.message || e));
+    toast(t("Couldn't make the PDF: {0}", e.message || e));
   } finally {
     btn.disabled = false;
     btn.textContent = old;
@@ -889,7 +903,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => (t.hidden = true), 6000);
 }
 async function refreshUsage() {
-  const u = await fetch("/api/usage").then((x) => x.json()).catch(() => null);
+  const u = isStatic ? null : await fetch("/api/usage").then((x) => x.json()).catch(() => null);
   if (!u || !u.calls) { $("#usage").textContent = ""; return; }
   const k = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : `${Math.round(n / 1000)}k`);
   $("#usage").textContent = `${u.calls} calls · ${k(u.input + u.cacheRead + u.cacheWrite)} in · ${k(u.output)} out`;
