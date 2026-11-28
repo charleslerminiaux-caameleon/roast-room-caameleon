@@ -1,0 +1,308 @@
+{
+ "1": {
+  "title": "Passer le prix du coaching à 3 500 $",
+  "decision": "Le fondateur doit-il faire passer le prix du coaching de 2 000 $ à 3 500 $, et pour qui ?",
+  "options": [
+   {
+    "label": "Passer à 3 500 $ pour tout le monde maintenant"
+   },
+   {
+    "label": "Passer à 3 500 $ pour les nouveaux clients seulement, garder les clients actuels à 2 000 $"
+   },
+   {
+    "label": "Garder le prix à 2 000 $ pour tout le monde"
+   }
+  ]
+ },
+ "11": {
+  "parsed": {
+   "call": "Option B. Passe à 3 500 $ pour les nouveaux clients maintenant, puis fais passer les clients actuels à une date annoncée, une fois que j'ai vu le nouveau taux de signature."
+  }
+ },
+ "12": {
+  "parsed": {
+   "call": "Option B : annonce 3 500 $ à chaque nouveau client dès maintenant, laisse les 15 à 2 000 $, et augmente-les plus tard, un par un, quand le nouveau prix aura fait ses preuves."
+  }
+ },
+ "13": {
+  "parsed": {
+   "call": "B. Passe à 3 500 $ pour les nouveaux clients maintenant, et fais passer les clients actuels au renouvellement, avec 60 à 90 jours de préavis, quand le nouveau prix aura fait ses preuves."
+  }
+ },
+ "14": {
+  "parsed": {
+   "call": "Option B. Mets les nouveaux clients à 3 500 $ maintenant, et donne aux clients actuels une période de maintien de l'ancien prix avec une date de fin, plutôt qu'une hausse surprise."
+  }
+ },
+ "15": {
+  "parsed": {
+   "call": "B. Passe à 3 500 $ pour chaque nouveau client cette semaine, et fais monter les 15 clients actuels à leur date de renouvellement, avec 60 jours de préavis."
+  }
+ },
+ "16": {
+  "parsed": {
+   "call": "Option B. Facture 3 500 $ à chaque nouveau client dès maintenant, laisse les 15 à 2 000 $, et reviens sur les clients actuels quand tu auras de vraies signatures au nouveau prix."
+  }
+ },
+ "17": {
+  "parsed": {
+   "call": "Je partirais sur B maintenant, avec une variante : les nouveaux clients paient 3 500 $ dès cette semaine, et les 15 clients actuels reçoivent 60 jours de préavis puis passent à 3 500 $ à leur prochain cycle."
+  }
+ },
+ "20": {
+  "cruxes": [
+   {
+    "question": "L'alternative la plus forte que personne n'a défendue : faut-il faire passer les 15 clients actuels à 3 500 $ maintenant (option A), sachant que 9 clients sur 15 qui restent égalent le revenu d'aujourd'hui et que moins de clients libère des heures au fondateur ?",
+    "sides": [
+     {
+      "position": "Non. Tester d'abord sur les nouveaux clients, car les clients actuels sont la base de recommandations et une rupture de confiance se répare mal."
+     },
+     {
+      "position": "Il faut défendre A à fond : on actionne le prix trop tard, la capacité est sans doute la vraie contrainte, et moins de clients à un prix plus élevé est peut-être une meilleure entreprise."
+     }
+    ]
+   },
+   {
+    "question": "Les clients actuels ont-ils une date fixe pour passer à 3 500 $, ou restent-ils à 2 000 $ tant que les données des nouveaux clients ne disent pas le contraire ?",
+    "sides": [
+     {
+      "position": "Fixer dès maintenant une hausse datée, avec 60 à 90 jours de préavis ou au renouvellement."
+     },
+     {
+      "position": "Les laisser à 2 000 $ et n'y revenir qu'après de vraies signatures à 3 500 $."
+     }
+    ]
+   },
+   {
+    "question": "Le sentiment du fondateur d'être sous-payé est-il une preuve en faveur de la hausse, ou seulement un sentiment ?",
+    "sides": [
+     {
+      "position": "C'est une donnée. Les fondateurs se sous-facturent, et ce sentiment désigne un écart réel."
+     },
+     {
+      "position": "C'est un sentiment. Les preuves, ce sont les résultats des clients et les taux de signature."
+     }
+    ]
+   }
+  ]
+ },
+ "30": {
+  "parsed": {
+   "disagreeLine": "Martell. Leur argument : le sentiment d'être sous-payé est une donnée, et le fondateur doit actionner le levier du prix. Ma réponse : un sentiment sur la rémunération du fondateur n'est pas un fait sur le client. Je pars du client et je remonte, et personne ne nous a dit ce que les clients obtiennent. Le sentiment du fondateur est une hypothèse, et les appels de vente sont la façon de la tester. C'est pour ça que c'est une porte à double sens pour les nouveaux clients. Augmenter les 15 sur une intuition est une fausse porte à double sens."
+  }
+ },
+ "31": {
+  "parsed": {
+   "disagreeLine": "Martell. Il dit que se sentir sous-payé est une donnée. C'est une donnée sur le fondateur. Je veux des données sur les utilisateurs : qui serait déçu si ça disparaissait (S010, S098). Un sentiment ne me dit pas si un client dirait oui à 3 500 $, alors que les 10 appels au nouveau prix le diront."
+  }
+ },
+ "32": {
+  "parsed": {
+   "disagreeLine": "Bezos. Il affirme que changer le prix de 15 clients est une porte à sens unique pour une entreprise aussi petite. Augmenter est le geste réversible. Si 6 partent, je propose un retour à 2 500 $ ou une formule aux conditions modifiées, et je n'ai rien perdu que je ne puisse reconstruire. La confiance se casse sur les surprises, pas sur les prix. Un préavis daté n'est pas une surprise. Et \"I never discount but I will change terms\" (S046). Laisser 15 personnes sur la même formule à 43 % de remise pour toujours, c'est une remise permanente."
+  }
+ },
+ "33": {
+  "parsed": {
+   "disagreeLine": "Martell. Leur argument : se sentir sous-payé est une donnée, donc on fait passer les 15 clients à 3 500 $ selon un calendrier. Ma réponse : la seule donnée qui compte, c'est ce que fait le client. \"The market is the market is the market is the market\" (S031, 2016). Le sentiment d'un fondateur est une raison de faire le test, pas un résultat. Day Trading Attention commence par ce que les gens consomment vraiment, et pour l'instant personne n'a acheté à 3 500 $. Et puis, la trésorerie, c'est l'oxygène (S128, 2015). Ne dépense pas ta base sur une intuition."
+  }
+ },
+ "34": {
+  "parsed": {
+   "disagreeLine": "Martell. Leur argument : se sentir sous-payé est une donnée. Réponse : un sentiment est un sujet à mettre sur l'Issues List et à traiter en IDS, pas un chiffre de Scorecard (S077). La racine, c'est la composante Vision. Pour qui est cette entreprise, et qu'est-ce qu'elle vaut pour eux ? Les résultats des clients y répondent, pas le sentiment. Martell a raison de dire que se sous-facturer est un schéma courant (S053), mais ce schéma ne nous dit pas que l'écart est de 1 500 $."
+  }
+ },
+ "35": {
+  "parsed": {
+   "disagreeLine": "Buffett. Son argument : A risque 30 000 $ par mois pour apprendre ce qu'un test dirait gratuitement. Ma réponse : B n'est pas gratuit, car le coût tombe sur l'agenda. Si la capacité est pleine, on ne peut pas servir de nouveaux clients à 3 500 $ sans lâcher des clients à 2 000 $, donc B devient A par accident. À 9 clients et 31 500 $, je récupère les heures de 6 clients, soit environ 40 % de la charge. C'est l'étape Fill (S108). Ces heures vont à la vente et aux recommandations, qui remplissent de nouveau le portefeuille au nouveau prix. Quinze clients à 2 000 $, c'est un fondateur sans marge. \"If you can't afford it means you're not charging enough\" (S019)."
+  }
+ },
+ "36": {
+  "parsed": {
+   "disagreeLine": "Martell. Son argument : se sentir sous-payé est une donnée, donc on fait passer les clients actuels à 3 500 $ à une date donnée. Je préfère compter des dollars que des sentiments. Le sentiment d'un fondateur ne me dit rien sur le fait qu'un client reçoive plus de 3 500 $ de valeur. Les 22 500 $ sont aussi un chiffre brut. Il suppose que les 15 restent. Si 12 restent, le gain est de 12 000 $, et à 9 il est nul. Le coût de l'attente est plafonné et connu. Le coût de perdre la base de recommandations ne l'est pas. Voilà l'asymétrie, et c'est ma traduction de la marge de sécurité (S065), pas ses mots à lui."
+  }
+ },
+ "39": {
+  "draft": {
+   "recommendation": "Passer à 3 500 $ pour les nouveaux clients dès maintenant, et ne garder les clients actuels à 2 000 $ que jusqu'à ce qu'un déclencheur écrit les fasse monter. La salle est unanime sur B (8,0 en note pondérée). La capacité est le seul fait qui pourrait favoriser une hausse par étapes pour tout le monde : confirme-la d'abord."
+  }
+ },
+ "49": {
+  "parsed": {
+   "oneLine": "Se sentir sous-payé est le point de départ de la question, pas la réponse. Pars de ce que le client obtient, teste le prix sur des portes à double sens, et n'augmente pas tes 15 clients sur une intuition."
+  }
+ },
+ "50": {
+  "parsed": {
+   "oneLine": "Note bien ceci : tes plus anciens clients à 2 000 $ sont une remise que tu paies avec ton propre agenda. Fixe donc la date, préviens-les, et utilise les heures récupérées pour construire."
+  }
+ },
+ "51": {
+  "parsed": {
+   "oneLine": "Se sentir sous-payé n'est pas une preuve. Quinze vrais appels à 3 500 $ et quinze vraies conversations avec des clients en sont : fais-les avant de toucher au prix de qui que ce soit."
+  }
+ },
+ "52": {
+  "parsed": {
+   "oneLine": "Se sentir sous-payé est une raison de faire le test, pas le résultat. Laisse 15 vrais prospects dire oui ou non à 3 500 $, puis appelle toi-même chaque client actuel, dis merci, et laisse-leur du temps. C'est la surprise qui casse la confiance, pas le prix."
+  }
+ },
+ "53": {
+  "parsed": {
+   "oneLine": "Se sentir sous-payé est un sujet pour ta liste, pas un chiffre. Laisse le journal des appels et les résultats des clients décider, puis boucle proprement avec un seul responsable et une seule date. Reste concentré."
+  }
+ },
+ "54": {
+  "parsed": {
+   "oneLine": "Avec B, ta perte possible se limite à quelques semaines d'attente : elle est plafonnée et connue. Avec A, c'est ta base de recommandations, et là elle ne l'est pas. Compte les dollars, pas le sentiment d'être sous-payé, et ne prends pas le taux de signature de 50 % à 2 000 $ comme une promesse pour 3 500 $. Fais d'abord 15 vrais appels."
+  }
+ },
+ "55": {
+  "parsed": {
+   "oneLine": "Le revenu par appel de vente est le seul chiffre qui compte. Tu gagnes 1 000 $ par appel aujourd'hui, et 3 500 $ doit faire mieux. \"The sweet spot isn't the most yes's, it's the most money\" (S021). Se sentir sous-payé n'est pas une donnée : laisse les appels décider."
+  }
+ },
+ "58": {
+  "verdict": {
+   "call": "Pars sur l'option B. Annonce 3 500 $ à chaque nouveau prospect dès aujourd'hui, garde les clients actuels à 2 000 $ jusqu'à ce que le test soit concluant, et fixe une date de décision ferme pour que les deux prix ne deviennent pas permanents.",
+   "why": [
+    {
+     "point": "Se sentir sous-payé renseigne sur le fondateur, pas sur le client. Personne n'a montré ce que les clients obtiennent. Tester 3 500 $ sur les nouveaux prospects est une porte à double sens. Augmenter les 15 sur une intuition n'a que l'apparence du réversible."
+    },
+    {
+     "point": "Le coût de quelques semaines d'attente est plafonné et connu. Le coût de perdre la base de recommandations ne l'est pas. Le gain de 22 500 $ suppose que les 15 restent. À 12, il est de 12 000 $, et à 9 il est nul."
+    },
+    {
+     "point": "Le revenu par appel de vente est le chiffre à battre. Aujourd'hui, un appel vaut 1 000 $ (50 % de 2 000 $). À 3 500 $, le taux de signature doit rester au-dessus d'environ 29 % pour gagner. Quinze appels, c'est un échantillon bruité : il faut plus de volume avant le verdict."
+    },
+    {
+     "point": "C'est la surprise qui casse la confiance, pas le prix. Un écart sans date nourrit le ressentiment et laisse les clients comparer entre eux. Les clients actuels ont besoin d'un appel personnel, de remerciements et d'un vrai préavis lié à un déclencheur."
+    },
+    {
+     "point": "La capacité est l'inconnue qui pourrait faire basculer vers une hausse pour tout le monde. Mets dès maintenant les clients actifs, les heures du fondateur et la trésorerie sur un tableau de bord hebdomadaire. Confie le prix à un seul responsable, comme un unique objectif à 90 jours."
+    }
+   ],
+   "fights": [
+    {
+     "crux": "Faut-il faire passer les 15 clients actuels à 3 500 $ maintenant (option A) ?",
+     "story": "Bezos, Graham, Gary V, Buffett et Wickman ont dit non et voulaient tester d'abord sur les nouveaux clients. Martell et Hormozi ont défendu A à fond, parce que la capacité est sans doute la vraie contrainte. Hormozi a concédé que A exige des résultats clients documentés. Martell a concédé le risque de trésorerie soulevé par Wickman et n'augmenterait pas les clients actuels sans préavis ni vérification de la trésorerie. Tranché pour B. A ne reste ouverte que si le fondateur est complet et a une liste d'attente."
+    },
+    {
+     "crux": "Les clients actuels ont-ils une date fixe pour monter, ou restent-ils à 2 000 $ tant que les données ne disent pas le contraire ?",
+     "story": "Bezos, Hormozi, Gary V, Martell et Wickman voulaient une hausse datée. Graham et Buffett voulaient attendre de vraies signatures. Graham a bougé et ajouté un déclencheur : 15 appels ou 30 jours, selon ce qui arrive en dernier. Buffett est passé à un déclencheur écrit fixé aujourd'hui, mais refuse toujours une date fixe avant toute signature. Wickman a bougé dans l'autre sens et voulait fixer la date après les appels. Résultat : la hausse est liée au test, avec une date de décision ferme pour qu'elle ne dérive pas."
+    },
+    {
+     "crux": "Se sentir sous-payé est-il une preuve en faveur de la hausse ?",
+     "story": "Martell seul y voyait une donnée. Les six autres y voyaient un sentiment et ont désigné les résultats des clients et le taux de signature comme preuves. Au tour 2, Martell parlait d'un indice, pas d'une preuve. Tranché à l'unanimité : le sentiment pose la question, les appels y répondent."
+    }
+   ],
+   "minority": {
+    "quote": "Si la capacité est pleine, on ne peut pas servir de nouveaux clients à 3 500 $ sans lâcher des clients à 2 000 $, donc B devient A par accident.",
+    "would_have_to_be_true": "Le fondateur est à pleine capacité avec une liste d'attente et peut montrer des résultats clients documentés : perdre quelques clients à 2 000 $ ne coûte alors presque rien."
+   },
+   "amendments": [
+    {
+     "amendment": "Désigner le fondateur comme seul responsable, faire de la date de décision une vraie décision (un seul prix pour tout le monde, à la hausse ou à la baisse, ou une nouvelle date de revue écrite), et noter pourquoi chaque prospect a dit non.",
+     "reason": "Aucun siège ne s'y est opposé. Wickman a fait la même remarque sur le responsable. Le journal des raisons rend un petit échantillon plus utile."
+    },
+    {
+     "amendment": "Borner le « selon ce qui arrive en dernier » par une échéance ferme : décider au jour 60 avec les appels dont on dispose.",
+     "reason": "Risque de dérive resté sans réponse si les prospects sont rares. Fusionné avec l'objectif de volume de Hormozi : verdict à 30 appels ou au jour 60, selon ce qui arrive en premier."
+    },
+    {
+     "amendment": "Faire 30 appels avant le verdict au lieu de 15. Si 3 500 $ échoue, tester 2 750 $ ou changer les conditions plutôt que de revenir d'un coup à 2 000 $.",
+     "reason": "Aucun siège n'a répondu à l'argument du bruit ni contesté le repli sans remise. Le jour 60 borne le calendrier, avec 15 appels comme minimum pour décider."
+    },
+    {
+     "amendment": "Fixer dès maintenant une date ferme au calendrier pour la hausse. Si les 15 appels ne sont pas faits au jour 30, considérer que le problème est le volume d'appels, pas le prix.",
+     "reason": "Adopté comme date de décision ferme, et non comme passage forcé, pour respecter l'objection de Buffett. Le diagnostic sur le volume est resté sans réponse."
+    },
+    {
+     "amendment": "Écrire un plan d'utilisation des heures libérées avant que quiconque ne change de prix, suivre les heures du fondateur chaque semaine, et faire du jour 90 une date ferme même si le 15e appel glisse.",
+     "reason": "Aucun siège ne s'est opposé au plan sur les heures libérées. La date ferme est adoptée comme date de décision, en cohérence avec Bezos et Buffett."
+    },
+    {
+     "amendment": "Un seul responsable, le prix comme unique objectif à 90 jours avec des chiffres hebdomadaires au tableau de bord. Remplacer « un seul prix au jour 90 » par « un seul prix dans le cycle de facturation qui suit la fin du préavis ».",
+     "reason": "Le calcul des dates était juste. Un déclencheur au jour 30 plus 60 jours de préavis ne peut pas se terminer au jour 90. Aucun siège ne s'y est opposé."
+    },
+    {
+     "amendment": "L'échéance « tous les clients au même prix » ne s'applique que si les déclencheurs sont atteints. Un calendrier ne doit pas forcer un passage avant que les preuves soient là.",
+     "reason": "Cela supprime une contradiction avec les critères d'arrêt. C'est cohérent avec la date de décision ferme : la date force une décision, pas une hausse."
+    }
+   ],
+   "conditions": [
+    "Le fondateur est le seul responsable du prix, mené comme un unique objectif à 90 jours.",
+    "Verdict à 30 appels enregistrés à 3 500 $ ou au jour 60, selon ce qui arrive en premier, avec au moins 15 appels. Moins de 15 au jour 60 signifie que le volume d'appels est le problème à régler d'abord.",
+    "Le taux de signature à 3 500 $ reste au-dessus de 29 %, ce qui signifie que le revenu par appel bat les 1 000 $ d'aujourd'hui. Au-dessus de 35 %, faire passer les clients actuels plus tôt.",
+    "Au moins 12 des 15 clients actuels peuvent citer un résultat concret et disent qu'ils resteraient après la hausse, vérifié en le demandant à chacun.",
+    "Six mois de trésorerie d'exploitation disponibles avant de faire passer un client actuel.",
+    "Le fondateur confirme par écrit qu'aucun contrat client n'empêche un changement de prix, et indique sa capacité maximale en clients et ses heures de coaching par semaine.",
+    "Un plan écrit dit ce que les heures libérées vont acheter (appels de vente, demandes de recommandation) avant de faire passer un client actuel.",
+    "Si les déclencheurs sont atteints, les clients actuels reçoivent un préavis personnel de 60 jours, et tout le monde est au même prix dans le cycle de facturation qui suit la fin du préavis."
+   ],
+   "next_steps": [
+    {
+     "when": "Jour 1",
+     "action": "Écris ta capacité maximale en clients, tes heures de coaching par semaine, et s'il existe une liste d'attente. Si tu es complet avec une liste d'attente, remets à l'étude la hausse par étapes pour tout le monde."
+    },
+    {
+     "when": "Jour 1",
+     "action": "Relis les 15 contrats clients pour repérer les clauses qui empêchent un changement de prix. Compare la trésorerie disponible à six mois de coûts."
+    },
+    {
+     "when": "Jour 1",
+     "action": "Mets la page de vente et le script d'appel à 3 500 $ pour chaque nouveau prospect, sans rien changer d'autre à l'offre."
+    },
+    {
+     "when": "Jour 2",
+     "action": "Lance un tableau de bord hebdomadaire : appels, signatures à 3 500 $, revenu par appel, raison de chaque non, clients actifs, heures du fondateur, trésorerie disponible."
+    },
+    {
+     "when": "Jours 1 à 14",
+     "action": "Fais un court point avec chaque client actuel. Demande quel résultat il a obtenu et ce que le coaching vaut pour lui. N'annonce pas la hausse."
+    },
+    {
+     "when": "Jour 30",
+     "action": "Si moins de 15 appels sont enregistrés, travaille le volume de prospects avant de juger le prix."
+    },
+    {
+     "when": "30 appels ou jour 60, selon ce qui arrive en premier",
+     "action": "Compare le taux de signature à 29 %. S'il passe et que les autres conditions tiennent, écris le plan pour les heures libérées et appelle personnellement chaque client actuel, en commençant par ceux qui ont les meilleurs résultats, pour donner 60 jours de préavis."
+    },
+    {
+     "when": "Jour 60, date de décision ferme",
+     "action": "Le fondateur décide par écrit : passer à un seul prix, tester 2 750 $ ou de nouvelles conditions, ou fixer une nouvelle revue datée."
+    },
+    {
+     "when": "Un cycle de facturation après la fin du préavis",
+     "action": "Tous les clients au même prix."
+    }
+   ],
+   "cheapest_test": "Annonce 3 500 $ sur les 30 prochains appels de vente, ou autant que le jour 60 le permet, avec un minimum de 15. Ne change rien d'autre, note chaque résultat et la raison de chaque non, et compare le revenu par appel aux 1 000 $ d'aujourd'hui (un taux de signature d'environ 29 %).",
+   "kill_criteria": "Si le taux de signature à 3 500 $ est sous 29 % au moment du verdict, ne reviens pas à 2 000 $. Teste 2 750 $ (seuil de rentabilité autour de 36 %) ou change les conditions, et laisse les clients actuels où ils sont. Si 4 clients actuels ou plus disent qu'ils partiraient à la hausse, ou si la trésorerie est sous six mois, ne fais pas passer les clients actuels et fixe une revue datée dans 90 jours.",
+   "revisit": "Jour 60, date de décision ferme, ou plus tôt si le fondateur confirme un portefeuille complet avec liste d'attente, ce qui rouvrirait une hausse par étapes pour les 15."
+  },
+  "seats": [
+   {
+    "oneLine": "Se sentir sous-payé est le point de départ de la question, pas la réponse. Pars de ce que le client obtient, teste le prix sur des portes à double sens, et n'augmente pas tes 15 clients sur une intuition."
+   },
+   {
+    "oneLine": "Se sentir sous-payé n'est pas une preuve. Quinze vrais appels à 3 500 $ et quinze vraies conversations avec des clients en sont : fais-les avant de toucher au prix de qui que ce soit."
+   },
+   {
+    "oneLine": "Le revenu par appel de vente est le seul chiffre qui compte. Tu gagnes 1 000 $ par appel aujourd'hui, et 3 500 $ doit faire mieux. \"The sweet spot isn't the most yes's, it's the most money\" (S021). Se sentir sous-payé n'est pas une donnée : laisse les appels décider."
+   },
+   {
+    "oneLine": "Se sentir sous-payé est une raison de faire le test, pas le résultat. Laisse 15 vrais prospects dire oui ou non à 3 500 $, puis appelle toi-même chaque client actuel, dis merci, et laisse-leur du temps. C'est la surprise qui casse la confiance, pas le prix."
+   },
+   {
+    "oneLine": "Note bien ceci : tes plus anciens clients à 2 000 $ sont une remise que tu paies avec ton propre agenda. Fixe donc la date, préviens-les, et utilise les heures récupérées pour construire."
+   },
+   {
+    "oneLine": "Se sentir sous-payé est un sujet pour ta liste, pas un chiffre. Laisse le journal des appels et les résultats des clients décider, puis boucle proprement avec un seul responsable et une seule date. Reste concentré."
+   },
+   {
+    "oneLine": "Avec B, ta perte possible se limite à quelques semaines d'attente : elle est plafonnée et connue. Avec A, c'est ta base de recommandations, et là elle ne l'est pas. Compte les dollars, pas le sentiment d'être sous-payé, et ne prends pas le taux de signature de 50 % à 2 000 $ comme une promesse pour 3 500 $. Fais d'abord 15 vrais appels."
+   }
+  ]
+ }
+}

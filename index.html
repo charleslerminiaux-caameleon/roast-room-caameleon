@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roast Room</title>
+  <meta name="description" content="A council of simulated advisors debates your business decision, 16-bit style. Un conseil de conseillers simulés débat de ta décision, en pixel art.">
+  <meta property="og:title" content="Roast Room">
+  <meta property="og:description" content="A council of simulated advisors debates your business decision, 16-bit style.">
+  <meta property="og:image" content="/brand/flame-128.png">
+  <link rel="icon" href="/brand/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/pixel.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="/brand/flame.png" alt="">
+      <span class="brand-name">Roast<br>Room</span>
+    </div>
+    <ol class="stepper" id="stepper" aria-label="Council progress" data-t-attr="aria-label">
+      <li data-step="setup" data-t>Brief</li>
+      <li data-step="round1" data-t>Openings</li>
+      <li data-step="cruxes" data-t>Fault lines</li>
+      <li data-step="round2" data-t>Debate</li>
+      <li data-step="round3" data-t>Vote</li>
+      <li data-step="verdict" data-t>Verdict</li>
+    </ol>
+    <div class="top-actions">
+      <span class="usage" id="usage" title="Tokens used by this app since it started" data-t-attr="title"></span>
+      <button class="ghost" id="guideBtn" type="button" data-t>How it works</button>
+      <button class="ghost" id="historyBtn" type="button" data-t>Past sessions</button>
+      <button class="ghost" id="newBtn" type="button" hidden data-t>New question</button>
+      <button class="ghost lang" id="langBtn" type="button" aria-label="Language / Langue">FR</button>
+    </div>
+  </header>
+
+  <div class="topic" id="topic" hidden>
+    <div class="topic-main">
+      <div class="label" data-t>On the table</div>
+      <h1 id="topicTitle"></h1>
+    </div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <main class="layout">
+    <section class="stage-wrap" aria-label="The council table" data-t-attr="aria-label">
+      <div class="stage" id="stage">
+        <canvas class="wall" id="wall" aria-hidden="true"></canvas>
+        <div class="spot" id="spot" aria-hidden="true"></div>
+        <div id="seats"></div>
+        <div id="plates"></div>
+        <svg class="links" id="links" aria-hidden="true"></svg>
+
+        <div class="center" id="center">
+          <div class="waiting" id="waiting" hidden>
+            <span class="pulse"><i></i><span data-t>The room is open</span></span>
+            <h2 data-type data-t>Bring a decision to the Roast Room</h2>
+            <p data-t>In Claude Code, type the line below with your decision. The council shows up here and argues it out live.</p>
+            <code data-t>/roast-room should I ...</code>
+            <div class="row"><button class="ghost" type="button" id="waitGuide" data-t>What to put in your question</button><button class="ghost" type="button" id="waitHistory" data-t>Watch a past council</button></div>
+          </div>
+
+          <!-- the public demo site shows this instead: no Claude Code runs behind the page -->
+          <div class="waiting" id="demo" hidden>
+            <span class="pulse"><i></i><span data-t>Demo</span></span>
+            <h2 data-type data-t>Watch a council argue a decision</h2>
+            <p data-t>Twelve simulated advisors, three rounds, one scored verdict. Pick an example and watch it play.</p>
+            <div class="row"><button class="convene" type="button" id="demoPlay" data-t>Watch a council</button><a class="ghost" id="demoRepo" target="_blank" rel="noopener" data-t>Get it on GitHub</a></div>
+          </div>
+
+          <form class="composer" id="composer" hidden>
+            <h2 data-type data-t>What decision do you need help with?</h2>
+            <textarea id="prompt" rows="3" placeholder="Give them the decision, your options, a few numbers (revenue, cash, team), and which way you're leaning." required minlength="10" data-t-attr="placeholder"></textarea>
+            <div class="samples" id="samples"></div>
+            <div class="composer-row">
+              <div class="mode" role="radiogroup" aria-label="Council size" data-t-attr="aria-label">
+                <label><input type="radio" name="mode" value="full" checked><span data-t>Full council <small>7 seats, 3 rounds</small></span></label>
+                <label><input type="radio" name="mode" value="quick"><span data-t>Quick <small>4 seats, 2 rounds</small></span></label>
+              </div>
+              <button class="convene" type="submit" id="convene" data-t>Convene the council</button>
+            </div>
+          </form>
+
+          <div class="caption" id="caption" hidden>
+            <div class="cap-head">
+              <span class="cap-av" id="capAv"></span>
+              <span class="cap-who" id="capWho"></span>
+              <span class="cap-tag" id="capTag"></span>
+            </div>
+            <p class="cap-text" id="capText"></p>
+            <div class="cap-sub" id="capSub"></div>
+          </div>
+
+          <div class="waitcard" id="waitcard" hidden aria-live="polite">
+            <div class="wc-top"><span class="wc-step" id="wcStep"></span><span class="wc-time" id="wcTime"></span></div>
+            <p class="wc-head" id="wcHead"></p>
+            <p class="wc-sub" id="wcSub"></p>
+            <p class="wc-muse" id="wcMuse"></p>
+            <div class="wc-bar"><i id="wcBar"></i></div>
+            <p class="wc-nudge" id="wcNudge" hidden data-t>Nothing new for a while? Check Claude Code. It may be waiting for you to answer or approve something.</p>
+          </div>
+
+          <div class="cruxes" id="cruxes" hidden></div>
+          <div class="plate" id="plate" hidden></div>
+        </div>
+
+        <div class="playbar" id="playbar" hidden>
+          <span class="queue" id="queueInfo"></span>
+          <div class="speed" role="radiogroup" aria-label="Playback speed" data-t-attr="aria-label">
+            <button type="button" data-speed="1" aria-pressed="true">1x</button>
+            <button type="button" data-speed="1.6" aria-pressed="false">1.6x</button>
+            <button type="button" data-speed="2.5" aria-pressed="false">2.5x</button>
+          </div>
+          <button type="button" class="skip" id="skipBtn" data-t>Skip ahead</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Key points" data-t-attr="aria-label">
+      <div class="panel-head" id="panelHead" data-t>Key points</div>
+      <div class="tabpanel" id="feed">
+        <div class="empty" data-t>One line per seat as the council talks. Click a seat to read its full card.</div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="sheet" id="verdictSheet" hidden>
+    <div class="sheet-inner" id="verdictBody"></div>
+  </div>
+
+  <dialog id="cardDialog" class="card-dialog">
+    <div id="cardBody"></div>
+    <form method="dialog"><button class="ghost" data-t>Close</button></form>
+  </dialog>
+
+  <dialog id="guideDialog" class="card-dialog">
+    <div id="guideBody"></div>
+    <form method="dialog"><button class="ghost" data-t>Close</button></form>
+  </dialog>
+
+  <dialog id="historyDialog" class="card-dialog">
+    <h3 data-t>Past sessions</h3>
+    <p class="muted" data-t>Replay a council exactly as it happened.</p>
+    <ul class="history" id="historyList"></ul>
+    <form method="dialog"><button class="ghost" data-t>Close</button></form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+  <p class="disclaimer" data-t>Simulated advisors built from each person's public work and drawn as pixel-art fighters. They are not the people and do not speak for them.</p>
+
+  <script>window.RR_STATIC = true;</script>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+{
+ "1": {
+  "title": "Accepter les 4 M$ d'amorçage ou rester autofinancé",
+  "decision": "Accepter 4 M$ d'un fonds en amorçage, lever 1 M$ auprès de business angels, ou rester autofinancé.",
+  "options": [
+   {
+    "label": "Accepter les 4 M$ d'amorçage à 20 M$ de valorisation post-levée"
+   },
+   {
+    "label": "Lever 1 M$ auprès de business angels opérateurs, en SAFE"
+   },
+   {
+    "label": "Rester autofinancé"
+   }
+  ]
+ },
+ "11": {
+  "parsed": {
+   "call": "Prends B, le SAFE à 1 M$, mais dépense-le uniquement pour sortir le CEO des appels de vente et pour réduire les départs de clients, et garde l'entreprise rentable ou presque."
+  }
+ },
+ "12": {
+  "parsed": {
+   "call": "Je prendrais B, le SAFE à 1 M$, et je le dépenserais sur deux choses : un closer pour que le CEO arrête de porter toute la vente, et la baisse des départs de clients. Je ne le dépenserais pas dans une course."
+  }
+ },
+ "13": {
+  "parsed": {
+   "call": "Prends B, le million des business angels opérateurs, et dépense-le pour sortir le CEO de chaque appel de vente et faire baisser les départs de clients."
+  }
+ },
+ "14": {
+  "parsed": {
+   "call": "Refuse A, pars sur C avec un correctif de 90 jours du modèle de revenus (paiement annuel d'avance, frais de mise en place, test de prix sur les nouveaux clients et un closer recruté), et garde les business angels au chaud comme solution de repli."
+  }
+ },
+ "15": {
+  "parsed": {
+   "call": "Prends B, et engage les premiers 250 000 $ sur la Replacement Ladder, dans l'ordre : un assistant, puis un responsable de la mise en route des clients, puis un closer."
+  }
+ },
+ "16": {
+  "parsed": {
+   "call": "Je prendrais B, le SAFE à 1 M$, mais seulement après que les deux associés ont signé un même V/TO, et seulement si l'argent va à deux sièges qui sortent le CEO de la vente et de la mise en route des clients."
+  }
+ },
+ "17": {
+  "parsed": {
+   "call": "Prends B, le million des business angels opérateurs, et dépense-le sur une personne chargée de la communauté et du contenu, plus un recrutement en vente, pour que la machine à attention que tu possèdes déjà prenne du volume avant que quiconque n'achète de la publicité."
+  }
+ },
+ "20": {
+  "cruxes": [
+   {
+    "question": "L'argent des clients suffit-il à financer les deux prochains recrutements ?",
+    "sides": [
+     {
+      "position": "Oui, le paiement d'avance et le bénéfice le couvrent"
+     },
+     {
+      "position": "Non, le paiement d'avance est du revenu encaissé plus tôt"
+     }
+    ]
+   },
+   {
+    "question": "Que doit acheter l'argent en premier ?",
+    "sides": [
+     {
+      "position": "Un closer"
+     },
+     {
+      "position": "Un responsable de la mise en route pour réduire les départs"
+     }
+    ]
+   }
+  ]
+ },
+ "30": {
+  "parsed": {
+   "disagreeLine": "HORMOZI. Il dit que le paiement d'avance remplace la levée et que 2,5 % de départs, ça va. Sur le paiement d'avance : l'essentiel des 120 000 $ est du revenu que ces 60 clients paieraient de toute façon, encaissé plus tôt avec deux mois de remise. C'est un prêt des clients qui couvre environ un recrutement pendant un an, et l'argent de l'an prochain de ces 60 clients est déjà dépensé. Fais-le, mais ça n'achète pas les sièges. Sur les départs : 0,975^12 donne 0,74, donc un quart des clients part chaque année. Sur environ 13 nouveaux clients bruts par mois, les départs en mangent 5. Ramène les départs à 1,5 % et la croissance nette passe de 4 % à 5 % par mois sans dépense nouvelle. Sur cinq ans, c'est 18,7x au lieu de 10,5x. « Moins de 3 % » est peut-être un bon repère pour les PME. La croissance est la boussole (Startup = Growth, S100), et les départs sont le levier le moins cher pour agir dessus."
+  }
+ },
+ "31": {
+  "parsed": {
+   "disagreeLine": "MARTELL. Son argument : C ne peut pas porter l'échelle des recrutements, parce que \"You should not be capital constraint.\" Le calcul dit autre chose. Prends 6 000 $ de bénéfice par mois, retire un closer à environ 10 000 $ par mois tout compris (mon hypothèse), et tu obtiens 4 000 $ de pertes mensuelles que 180 000 $ couvrent pendant 45 mois. L'assistant à 1 500 $ rentre aussi. La contrainte, c'est l'agenda du CEO, et l'argent ne règle pas ça. Vendre 8 % pour régler un agenda échoue au test de l'émission d'actions : \"You can’t get rich trading a hundred-dollar bill for eight tens.\" (Stock issuance test, S087)"
+  }
+ },
+ "32": {
+  "parsed": {
+   "disagreeLine": "HORMOZI. Son argument : le paiement annuel d'avance et des frais de mise en place rapportent 120 000 $ sans dilution, donc C plus un closer suffit. Lance le paiement d'avance cette semaine de toute façon, car c'est une vraie porte à double sens. Le piège, c'est qu'il s'agit du revenu de l'an prochain encaissé plus tôt, pas de capital. Ces 60 clients arrêtent de payer chaque mois, donc les encaissements baissent d'environ 12 000 $ par mois. Ajoute un closer et un responsable de la mise en route à environ 25 000 $ par mois, et les 6 000 $ de bénéfice deviennent à peu près 31 000 $ de pertes mensuelles. Soit environ 10 mois avec 300 000 $. Si le premier recrutement clé échoue, une entreprise de six personnes ne s'en remet pas facilement. \"What startup companies do is they take their precious early capital dollars and systematically eliminate risks.\" (S008) 1 M$ à 8 % paie une deuxième tentative."
+  }
+ },
+ "33": {
+  "parsed": {
+   "disagreeLine": "Wickman. Il dit que 180 000 $, c'est 5,3 mois de trésorerie. Ce calcul traite une entreprise rentable comme si son revenu tombait à zéro. Ils dégagent 6 000 $ par mois : aujourd'hui, leur trésorerie tient indéfiniment. Le chiffre qui compte, c'est ce qui se passe après les recrutements. Un closer plus un responsable de la mise en route à environ 25 000 $ par mois fait passer de +6 000 $ à -19 000 $, et 180 000 $ durent environ 9,5 mois. Ça mène toujours à B, mais pour la bonne raison."
+  }
+ },
+ "34": {
+  "parsed": {
+   "disagreeLine": "Hormozi. Il dit que l'argent ne règle pas la contrainte de vente, et qu'un closer et une meilleure offre le font. Il a à moitié raison. Sur la Replacement Ladder (S020), la vente est le quatrième barreau : \"Most Founders should keep those conversation.\" (S020) Un vendeur recruté avant que les scripts existent échoue dans les six mois (S031), et aujourd'hui personne n'a enregistré un seul appel. Un assistant à 1 500 $ par mois (S066) plus un responsable de la mise en route libèrent environ 25 de ses 65 heures, et ces heures vont dans la vente. Le closer arrive quand la vente occupe la moitié de sa semaine et que 20 appels sont enregistrés (Camcorder Method, S020)."
+  }
+ },
+ "35": {
+  "parsed": {
+   "disagreeLine": "HORMOZI. Son argument : le paiement annuel d'avance rapporte 120 000 $ sans aucune dilution, donc C plus un closer fait l'affaire. Avec tout mon respect et mon affection, cet argent est une avance de trésorerie. Ce sont dix mois de revenu que tu encaisserais de toute façon, avancés avec deux mois de remise. La trésorerie passe de 5,3 mois à 8,8, puis rétrécit de nouveau. Ça ne peut pas payer deux sièges à environ 25 000 $ par mois pendant un an. Et qui mène la campagne, recrute le closer et le forme ? Le CEO, à 65 heures. L'option C laisse une seule personne dans trois sièges (Accountability Chart, S044)."
+  }
+ },
+ "36": {
+  "parsed": {
+   "disagreeLine": "HORMOZI. Son argument : la contrainte, c'est la vente, donc un closer plus une meilleure offre, en C, fait l'affaire. Ma réponse : un closer convertit la demande. Il ne la crée pas. Les 13 nouveaux clients bruts par mois viennent tous d'un seul groupe Facebook animé par le CEO. Ajoute un closer au même entonnoir et il prend les mêmes 13 appels, et 4 % par mois pendant cinq ans mène autour de 5 M$ de revenu annuel récurrent. Ce groupe est un terrain en bord de mer, et aucun des deux concurrents financés ne le sert (Day Trading Attention, S096)."
+  }
+ },
+ "39": {
+  "draft": {
+   "recommendation": "Refuser les 4 M$ d'amorçage. Lever 1 M$ auprès de business angels opérateurs une fois que les deux associés ont signé un même mémo, et le dépenser d'abord sur un responsable de la mise en route des clients, ensuite sur un closer."
+  }
+ },
+ "49": {
+  "parsed": {
+   "oneLine": "Le départ des clients est ton levier de croissance le moins cher. Le faire passer de 2,5 % à 1,5 % fait monter la croissance de 4 % à 5 % par mois, soit 18,7x en cinq ans au lieu de 10,5x, et aucune levée ne t'achète ça (Startup = Growth, S100)."
+  }
+ },
+ "50": {
+  "parsed": {
+   "oneLine": "8 % d'une sortie à 50 M$, c'est 4 M$ : chaque dollar des business angels doit donc en rapporter quatre. Dépense-le dans cet esprit, car \"A string of wonderful numbers times zero will always equal zero.\" (S095)"
+  }
+ },
+ "51": {
+  "parsed": {
+   "oneLine": "L'argent est une porte à double sens à 8 %, mais ton associé ne l'est pas : réglez donc la répartition par écrit d'abord, puis allez servir les ateliers de moins de 10 techniciens, qui voudront encore une mise en route rapide et un support rapide dans dix ans."
+  }
+ },
+ "52": {
+  "parsed": {
+   "oneLine": "\"If you do not have what's called revenue retention, you have nothing.\" (S107) Un closer qui verse des prospects dans 2,5 % de départs te plafonne vers 520 clients : corrige d'abord la mise en route, puis recrute le closer pour vendre."
+  }
+ },
+ "53": {
+  "parsed": {
+   "oneLine": "Ta contrainte, ce sont tes 65 heures, pas la trésorerie. Lance l'audit de ton temps par tranches de 15 minutes cette semaine (Buyback Loop, S036). Chaque heure rachetée va dans les appels de vente, pas dans le repos, car \"Entrepreneurs will not grow into pain.\" (S014) Si tu n'es pas à 50 heures au jour 90, aucune levée ne te sauvera."
+  }
+ },
+ "54": {
+  "parsed": {
+   "oneLine": "\"We always teach structure first, people second.\" (S044) Dessine l'organigramme avec les noms dans les sièges avant de dépenser un dollar de ce million. Cette semaine, réserve la journée hors des murs. Reste concentré."
+  }
+ },
+ "55": {
+  "parsed": {
+   "oneLine": "Tu possèdes déjà le terrain en bord de mer. Ce groupe Facebook, c'est là que les ateliers de moins de 10 techniciens portent leur attention, et aucun des deux concurrents financés n'y est : corrige d'abord les départs, puis sois présent dans ce groupe chaque jour (Day Trading Attention, S096)."
+  }
+ },
+ "58": {
+  "verdict": {
+   "call": "Refuse les 4 M$ d'amorçage et lève 1 M$ auprès de business angels opérateurs une fois que les deux associés ont signé un même mémo. Dépense-le d'abord sur un responsable de la mise en route des clients, ensuite sur un closer.",
+   "why": [
+    {
+     "point": "Un objectif de 3x en 18 mois exige 6,3 % de croissance par mois, pour une entreprise qui croît de 4 % sans moteur d'acquisition payant."
+    },
+    {
+     "point": "La contrainte, c'est la semaine de 65 heures du CEO et les 2,5 % de départs de clients, pas la trésorerie."
+    },
+    {
+     "point": "Ramener les départs de 2,5 % à 1,5 % est le levier de croissance le moins cher sur la table."
+    }
+   ],
+   "fights": [
+    {
+     "crux": "L'argent des clients suffit-il ?",
+     "story": "Hormozi a corrigé son propre calcul sur le paiement d'avance et est passé à B ; Buffett est revenu à B au tour 3."
+    }
+   ],
+   "minority": {
+    "quote": "Ta contrainte, ce sont tes 65 heures, pas la trésorerie.",
+    "would_have_to_be_true": "60 clients ou plus paient d'avance et la trésorerie couvre 12 mois après les deux recrutements."
+   },
+   "conditions": [
+    "Les deux associés signent un mémo d'une page avant le 16 octobre",
+    "Jamais moins de 12 mois de dépenses en trésorerie"
+   ],
+   "next_steps": [
+    {
+     "when": "Cette semaine",
+     "action": "Propose le paiement annuel d'avance aux 200 clients et appelle chaque client parti."
+    },
+    {
+     "when": "16 oct.",
+     "action": "Signez le mémo, dites non au fonds, confirmez les business angels."
+    },
+    {
+     "when": "Jour 30",
+     "action": "Le responsable de la mise en route est en poste et prend en charge les départs de clients."
+    }
+   ],
+   "cheapest_test": "L'offre de paiement d'avance et les appels aux clients partis, avant toute signature.",
+   "kill_criteria": "Pas de mémo signé au 16 octobre, ou des départs au-dessus de 2 % au jour 90.",
+   "revisit": "Jour 90."
+  },
+  "seats": [
+   {
+    "oneLine": "L'argent est une porte à double sens à 8 %, mais ton associé ne l'est pas : réglez donc la répartition par écrit d'abord, puis allez servir les ateliers de moins de 10 techniciens, qui voudront encore une mise en route rapide et un support rapide dans dix ans."
+   },
+   {
+    "oneLine": "Le départ des clients est ton levier de croissance le moins cher. Le faire passer de 2,5 % à 1,5 % fait monter la croissance de 4 % à 5 % par mois, soit 18,7x en cinq ans au lieu de 10,5x, et aucune levée ne t'achète ça (Startup = Growth, S100)."
+   },
+   {
+    "oneLine": "\"If you do not have what's called revenue retention, you have nothing.\" (S107) Un closer qui verse des prospects dans 2,5 % de départs te plafonne vers 520 clients : corrige d'abord la mise en route, puis recrute le closer pour vendre."
+   },
+   {
+    "oneLine": "Tu possèdes déjà le terrain en bord de mer. Ce groupe Facebook, c'est là que les ateliers de moins de 10 techniciens portent leur attention, et aucun des deux concurrents financés n'y est : corrige d'abord les départs, puis sois présent dans ce groupe chaque jour (Day Trading Attention, S096)."
+   },
+   {
+    "oneLine": "Ta contrainte, ce sont tes 65 heures, pas la trésorerie. Lance l'audit de ton temps par tranches de 15 minutes cette semaine (Buyback Loop, S036). Chaque heure rachetée va dans les appels de vente, pas dans le repos, car \"Entrepreneurs will not grow into pain.\" (S014) Si tu n'es pas à 50 heures au jour 90, aucune levée ne te sauvera."
+   },
+   {
+    "oneLine": "\"We always teach structure first, people second.\" (S044) Dessine l'organigramme avec les noms dans les sièges avant de dépenser un dollar de ce million. Cette semaine, réserve la journée hors des murs. Reste concentré."
+   },
+   {
+    "oneLine": "8 % d'une sortie à 50 M$, c'est 4 M$ : chaque dollar des business angels doit donc en rapporter quatre. Dépense-le dans cet esprit, car \"A string of wonderful numbers times zero will always equal zero.\" (S095)"
+   }
+  ]
+ }
+}
