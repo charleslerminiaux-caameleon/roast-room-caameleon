@@ -31,6 +31,7 @@
       <button class="ghost" id="guideBtn" type="button" data-t>How it works</button>
       <button class="ghost" id="historyBtn" type="button" data-t>Past sessions</button>
       <button class="ghost" id="newBtn" type="button" hidden data-t>New question</button>
+      <button class="ghost" id="demoUnlock" type="button" hidden data-t>Unlock</button>
       <button class="ghost lang" id="langBtn" type="button" aria-label="Language / Langue">FR</button>
     </div>
   </header>
@@ -71,7 +72,7 @@
 
           <form class="composer" id="composer" hidden>
             <h2 data-type data-t>What decision do you need help with?</h2>
-            <textarea id="prompt" rows="3" placeholder="Give them the decision, your options, a few numbers (revenue, cash, team), and which way you're leaning." required minlength="10" data-t-attr="placeholder"></textarea>
+            <textarea id="prompt" rows="2" placeholder="Give them the decision, your options, a few numbers (revenue, cash, team), and which way you're leaning." required minlength="10" data-t-attr="placeholder"></textarea>
             <div class="samples" id="samples"></div>
             <div class="composer-row">
               <div class="mode" role="radiogroup" aria-label="Council size" data-t-attr="aria-label">
@@ -143,6 +144,17 @@
     <h3 data-t>Past sessions</h3>
     <p class="muted" data-t>Replay a council exactly as it happened.</p>
     <ul class="history" id="historyList"></ul>
+    <form method="dialog"><button class="ghost" data-t>Close</button></form>
+  </dialog>
+
+  <dialog id="unlockDialog" class="card-dialog">
+    <h3 data-t>Unlock the room</h3>
+    <p class="muted" data-t>With the password you can bring your own decision to the council.</p>
+    <form id="unlockForm" class="unlock">
+      <input type="password" id="unlockPassword" autocomplete="current-password" required aria-label="Password" data-t-attr="aria-label">
+      <button class="convene" type="submit" data-t>Unlock</button>
+    </form>
+    <p class="unlock-error" id="unlockError" role="alert"></p>
     <form method="dialog"><button class="ghost" data-t>Close</button></form>
   </dialog>
 

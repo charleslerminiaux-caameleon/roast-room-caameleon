@@ -302,3 +302,8 @@ a.ghost { display: inline-block; text-decoration: none; }
 .waiting .convene { padding: 10px 14px; }
 .guide a { color: var(--accent); }
 .waiting { gap: 8px; }
+.unlock { display: flex; gap: 8px; margin: 10px 0 4px; }
+.unlock input { flex: 1; min-width: 0; font: 400 16px/1.2 var(--font-text); padding: 8px 10px; background: var(--edge); color: var(--ink); border: var(--px) solid var(--surface-3); }
+.unlock-error { min-height: 18px; margin: 0 0 8px; color: var(--no, #ff6b6b); font-size: 14px; }
+.stage.composing .composer { background: rgba(18, 10, 30, .9); border: var(--px) solid #fff6e0; outline: var(--px) solid var(--edge); padding: 14px 16px; gap: 10px; }
+.stage.composing .seat { filter: brightness(.7); }

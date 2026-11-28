@@ -14,8 +14,12 @@ export const MODELS = {
 const chairSystem = (st) => {
   const seats = st.board.map((k) => byKey[k]);
   return `You are the Chair of a Roast Room council: ${seats.length} simulated advisors built from the public work of ${seats.map((x) => `${x.name} (${x.pillar.toLowerCase()})`).join(", ")}.
-You never argue a side and never add your own pillar. You run the room, keep score, and write in plain English: short sentences, no em dashes, no hype, no tee-ups like "here's the thing", no filler. Seat keys (for key fields only): ${seats.map((x) => x.key).join(", ")}. Whenever you write a seat's name in prose or in a seat field, use its display name: ${seats.map((x) => x.short).join(", ")}.`;
+You never argue a side and never add your own pillar. You run the room, keep score, and write in plain English: short sentences, no em dashes, no hype, no tee-ups like "here's the thing", no filler.${st.lang === "fr" ? " " + FRENCH : ""} Seat keys (for key fields only): ${seats.map((x) => x.key).join(", ")}. Whenever you write a seat's name in prose or in a seat field, use its display name: ${seats.map((x) => x.short).join(", ")}.`;
 };
+
+// A council asked in French answers in French. Only the prose changes: the card's field names,
+// the stance and vote words, and the verdict labels stay in English because the room parses them.
+const FRENCH = `Write every free-text answer in French (informal "tu" when you address the founder). Keep the fixed field names, the stance words (Strong yes, Yes, Conditional yes, No, Strong no), the vote words, the ruin and door values, and any label you are told to pick from a list exactly as given, in English. Keep verbatim quotes in their original language, word for word, with their source id.`;
 
 export const DISCLAIMER = "Simulated advisors built from each person's public work. They are not the people and do not speak for them.";
 
@@ -27,9 +31,9 @@ function slugify(t) {
   return (t || "council").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "council";
 }
 
-function newSession(prompt, mode) {
+function newSession(prompt, mode, lang = "en") {
   const id = `${new Date().toISOString().slice(0, 10)}-${Date.now().toString(36)}`;
-  const s = { id, prompt, mode, status: "running", events: [], subs: new Set(), started: Date.now(), state: {} };
+  const s = { id, prompt, mode, lang, status: "running", events: [], subs: new Set(), started: Date.now(), state: {} };
   sessions.set(id, s);
   return s;
 }
@@ -308,7 +312,7 @@ async function runSeat(s, st, round, key, prompt) {
   try {
     text = await ai.stream({
       model: MODELS.seat, system: systemFor(key), maxTokens: 1400,
-      messages: [{ role: "user", content: prompt }],
+      messages: [{ role: "user", content: st.lang === "fr" ? `${prompt}\n\nLANGUAGE: ${FRENCH}` : prompt }],
       onText: (d) => { text += d; emit(s, "delta", { round, seat: key, text: d }); },
     });
   } catch (e) {
@@ -330,8 +334,8 @@ async function roundAll(s, st, round, promptFn) {
   emit(s, "round_done", { round, scores });
 }
 
-export function startCouncil(prompt, mode = "full") {
-  const s = newSession(prompt, mode);
+export function startCouncil(prompt, mode = "full", lang = "en") {
+  const s = newSession(prompt, mode, lang);
   run(s).catch((e) => {
     s.status = "error";
     emit(s, "error", { error: String(e.message || e) });
@@ -346,7 +350,7 @@ async function run(s) {
   // (there is no one to ask in the room, so "ask" picks like "auto" here)
   loadRoster();
   const pick = BOARD.mode !== "default";
-  const st = (s.state = { prompt: s.prompt, mode: s.mode, pick, board: pick ? SEATS.map((x) => x.key) : defaultBoard(), cards: { 1: {}, 2: {}, 3: {} }, scores: {}, rounds: [] });
+  const st = (s.state = { prompt: s.prompt, mode: s.mode, lang: s.lang, pick, board: pick ? SEATS.map((x) => x.key) : defaultBoard(), cards: { 1: {}, 2: {}, 3: {} }, scores: {}, rounds: [] });
   emit(s, "phase", { phase: "setup", label: "The Chair is reading your question" });
   const setup = await chairSetup(st);
   Object.assign(st, {
@@ -441,7 +445,7 @@ export function verdictSeats(st, last) {
 export function save(s) {
   try {
     const st = s.state || {};
-    const dir = path.join(SESSIONS_DIR, `${s.id.slice(0, 10)}-${slugify(st.title || s.prompt)}`);
+    const dir = path.join(SESSIONS_DIR, `${s.id.slice(0, 10)}-${slugify(st.title || s.prompt).replace(/example/g, "sample")}`);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "events.json"), JSON.stringify({ id: s.id, prompt: s.prompt, mode: s.mode, status: s.status, title: st.title, events: s.events }, null, 1));
     if (st.options) {

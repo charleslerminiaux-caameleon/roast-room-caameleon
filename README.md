@@ -196,6 +196,28 @@ The room speaks both. It follows your browser's language, and the FR / EN button
 
 A saved council plays in the language it was written in. The three example councils also carry a French version: `app/public/i18n/sessions/<id>.fr.json` lays the translated lines over the council's events. Verbatim quotes from an advisor's sources stay in English, word for word, because a translated quote is no longer a quote. The full cards open in English too.
 
+## Put the room online
+
+The room can run on a server, so you open a web address, type your decision, and the council argues it out with no Claude Code involved. The server calls the Anthropic API with your key, so each council is billed to your API account (about 25 calls for a full council).
+
+GitHub keeps the code. A host runs it, and redeploys every time `main` changes. The repository ships a `render.yaml` for [Render](https://render.com):
+
+1. In Render, choose New, then Blueprint, and pick this repository.
+2. Render asks for two values: `ANTHROPIC_API_KEY` (from [console.anthropic.com](https://console.anthropic.com/settings/keys)) and `ROOM_PASSWORD` (you choose it).
+3. In the service's settings, add your custom domain and create the CNAME record Render shows you.
+
+Any Node host works the same way. Start command: `node app/server.mjs`. Settings:
+
+| Variable | What it does |
+|---|---|
+| `HOST=0.0.0.0` | Listen on every interface. By default the room only answers on your own machine |
+| `COUNCIL_RUNNER=api` | Let the room run councils itself |
+| `ANTHROPIC_API_KEY` | The key the councils are billed to. Set it on the host, never in the repository |
+| `ROOM_PASSWORD` | Visitors without it can only watch the example councils. With it you can start a council and see the ones run on the site |
+| `MAX_COUNCILS_PER_DAY` | A daily ceiling on councils, so a leaked password cannot empty the account |
+
+Councils run on the site are saved on the host's disk. On most hosts that disk is wiped at each redeploy unless you attach a persistent one, so download the PDF of a verdict you want to keep.
+
 ## The public demo site
 
 `npm run build:site` writes the room to `site/` as plain files, with no server behind it. It is a demo: visitors watch the example councils play, read how it works, and follow the link to this repository. Nobody can start a council from a public page, because a council runs in Claude Code on your own machine.

@@ -1,6 +1,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { APP_ROOT, env } from "./lib/env.mjs";
 import { loadRoster, BOARD } from "./lib/seats.mjs";
 import { startCouncil, getSession, subscribe, listSaved, loadSaved, MODELS } from "./lib/council.mjs";
@@ -17,6 +18,22 @@ let running = null; // one council at a time (API runner)
 // "api": the room can also run councils itself on ANTHROPIC_API_KEY (COUNCIL_RUNNER=api in .env).
 const RUNNER = (process.env.COUNCIL_RUNNER || env("COUNCIL_RUNNER") || "viewer").toLowerCase() === "api" ? "api" : "viewer";
 watch.startWatching();
+
+// Hosting the room on the internet (see README, "Put the room online"):
+//   HOST=0.0.0.0             listen on every interface (default: this machine only)
+//   ROOM_PASSWORD=...        only someone with the password can start a council or see the
+//                            councils that were run here; everyone else gets the examples
+//   MAX_COUNCILS_PER_DAY=20  a ceiling on what the API key can spend in a day
+const HOST = process.env.HOST || "127.0.0.1";
+const PASSWORD = env("ROOM_PASSWORD");
+const DAILY_MAX = Number(env("MAX_COUNCILS_PER_DAY")) || 0;
+const TOKEN = PASSWORD ? crypto.createHmac("sha256", PASSWORD).update("roast-room-session").digest("hex") : "";
+const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+const unlocked = (req) => !PASSWORD || (req.headers.cookie || "").split(/;\s*/).some((c) => c.startsWith("rr=") && same(c.slice(3), TOKEN));
+// the example councils ship with the project and are fine for anyone to watch
+const isExample = (s) => /example/.test(s.id) || /example/.test(path.basename(path.dirname(s.file || "")));
+const daily = { day: "", n: 0 };
+const fails = new Map(); // wrong passwords per address, to slow down guessing
 
 function send(res, code, body, type = "application/json") {
   res.writeHead(code, { "content-type": type, "cache-control": "no-store" });
@@ -37,22 +54,42 @@ const server = http.createServer(async (req, res) => {
       // portraits: which of the four mouth shapes exist for each seat (a seat with none gets a drawn bust)
       const frame = (key, sh) => ["webp", "png", "jpg"].map((x) => `${key}-${sh}.${x}`).find((f) => fs.existsSync(path.join(PUBLIC, "portraits", f)));
       const seats = loadRoster().map((s) => ({ ...s, portraits: Object.fromEntries(["base", "open", "mid", "blink", "face"].map((sh) => [sh, frame(s.key, sh)]).filter(([, f]) => f).map(([sh, f]) => [sh, `/portraits/${f}`])) }));
-      return send(res, 200, { seats, board: BOARD, models: MODELS, runner: RUNNER, hasKey: Boolean(env("ANTHROPIC_API_KEY")) });
+      return send(res, 200, { seats, board: BOARD, models: MODELS, runner: RUNNER, hasKey: Boolean(env("ANTHROPIC_API_KEY")), locked: Boolean(PASSWORD), unlocked: unlocked(req) });
     }
-    if (p === "/api/usage") return send(res, 200, usage);
+    if (p === "/api/unlock" && req.method === "POST") {
+      const who = req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.socket.remoteAddress || "?";
+      const f = fails.get(who) || { n: 0, at: 0 };
+      if (f.n >= 8 && Date.now() - f.at < 15 * 60 * 1000) return send(res, 429, { error: "Too many tries. Wait fifteen minutes." });
+      const { password } = await readJson(req);
+      if (!PASSWORD || !same(password || "", PASSWORD)) {
+        fails.set(who, { n: f.n + 1, at: Date.now() });
+        await new Promise((r) => setTimeout(r, 800));
+        return send(res, 403, { error: "Wrong password." });
+      }
+      fails.delete(who);
+      const secure = req.headers["x-forwarded-proto"] === "https" ? "; Secure" : "";
+      res.setHeader("set-cookie", `rr=${TOKEN}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${secure}`);
+      return send(res, 200, { ok: true });
+    }
+    if (p === "/api/usage") return send(res, 200, unlocked(req) ? usage : { calls: 0 });
     if (p === "/api/council" && req.method === "POST") {
       if (RUNNER !== "api") return send(res, 403, { error: "This room is a viewer. Run /roast-room in Claude Code, or set COUNCIL_RUNNER=api in .env." });
+      if (!unlocked(req)) return send(res, 401, { error: "Enter the room's password first." });
       if (running && getSession(running)?.status === "running") return send(res, 409, { error: "A council is already in session. Wait for its verdict." });
-      const { prompt, mode } = await readJson(req);
+      const { prompt, mode, lang } = await readJson(req);
       if (!prompt || prompt.trim().length < 10) return send(res, 400, { error: "Give the council a real decision (at least a sentence)." });
-      const s = startCouncil(prompt.trim().slice(0, 4000), mode === "quick" ? "quick" : "full");
+      const today = new Date().toISOString().slice(0, 10);
+      if (daily.day !== today) { daily.day = today; daily.n = 0; }
+      if (DAILY_MAX && daily.n >= DAILY_MAX) return send(res, 429, { error: `The room has run its ${DAILY_MAX} councils for today. Come back tomorrow.` });
+      daily.n++;
+      const s = startCouncil(prompt.trim().slice(0, 4000), mode === "quick" ? "quick" : "full", lang === "fr" ? "fr" : "en");
       running = s.id;
       return send(res, 200, { id: s.id });
     }
     if (p.startsWith("/api/stream/")) {
       const id = decodeURIComponent(p.split("/").pop());
       const s = getSession(id) || watch.getLive(id);
-      if (!s) return send(res, 404, { error: "no such session" });
+      if (!s || !(unlocked(req) || isExample({ id }))) return send(res, 404, { error: "no such session" });
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive" });
       res.write(": connected\n\n");
       const ping = setInterval(() => res.write(": ping\n\n"), 15000);
@@ -60,13 +97,16 @@ const server = http.createServer(async (req, res) => {
       return subscribe(s, res);
     }
     if (p === "/api/sessions") {
-      const all = [...listSaved(), ...watch.listLive()].sort((a, b) => (a.id < b.id ? 1 : -1));
+      const open = unlocked(req);
+      const all = [...listSaved(), ...watch.listLive()].filter((s) => open || isExample(s)).sort((a, b) => (a.id < b.id ? 1 : -1))
+        .map(({ file, ...s }) => s); // never tell a browser where things live on this machine
       const apiRunning = running && getSession(running)?.status === "running" ? running : null;
-      return send(res, 200, { sessions: all, running: apiRunning, live: watch.runningId() });
+      return send(res, 200, { sessions: all, running: open ? apiRunning : null, live: open ? watch.runningId() : null });
     }
     if (p.startsWith("/api/sessions/")) {
       const id = decodeURIComponent(p.split("/").pop());
       const x = watch.getLive(id);
+      if (!unlocked(req) && !isExample(listSaved().find((s) => s.id === id) || { id })) return send(res, 404, { error: "not found" });
       const j = loadSaved(id) || (x && { id, title: x.title, mode: x.mode, status: x.status, events: x.events });
       return j ? send(res, 200, j) : send(res, 404, { error: "not found" });
     }
@@ -80,4 +120,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, "127.0.0.1", () => console.log(`Roast Room on http://localhost:${PORT} (${RUNNER === "api" ? "viewer + API runner" : "viewer: run /roast-room in Claude Code"})`));
+server.listen(PORT, HOST, () => console.log(`Roast Room on http://localhost:${PORT} (${RUNNER === "api" ? "viewer + API runner" : "viewer: run /roast-room in Claude Code"})`));

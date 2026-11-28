@@ -1,0 +1,23 @@
+# One-click hosting on Render (https://render.com): New > Blueprint > pick this repository.
+# Render then redeploys the room every time the main branch changes on GitHub.
+services:
+  - type: web
+    name: roast-room
+    runtime: node
+    plan: starter
+    buildCommand: "true" # nothing to install: the room has no dependencies
+    startCommand: node app/server.mjs
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: HOST
+        value: 0.0.0.0
+      - key: COUNCIL_RUNNER
+        value: api
+      - key: MAX_COUNCILS_PER_DAY
+        value: "20"
+      - key: ANTHROPIC_API_KEY
+        sync: false # you paste it in Render; it never goes in the repository
+      - key: ROOM_PASSWORD
+        sync: false # you choose it in Render

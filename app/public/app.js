@@ -10,48 +10,63 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const SAMPLES = [
+const SAMPLES_FR = [
+  ["Augmenter mes prix ?", "Je dirige une activité de coaching à 30 000 € par mois avec 15 clients actifs à 2 000 € chacun. Je veux passer à 3 500 €. Options : augmenter tout le monde maintenant, seulement les nouveaux clients, ou rester à 2 000 €. Mon taux de signature est d'environ 50 % en appel de vente. Je penche pour augmenter tout le monde parce que je suis sous-payé."],
+  ["Premier commercial ?", "Je suis fondateur solo d'un SaaS B2B à 25 000 € de revenu mensuel récurrent, en croissance de 5 % par mois. Je fais tous les appels de vente moi-même (environ 20 heures par semaine) et je m'épuise. Dois-je recruter un commercial à temps plein à 120 000 € de fixe, prendre un closer à temps partiel payé à la commission, ou continuer à vendre moi-même pendant six mois ? J'ai 150 000 € en banque."],
+  ["Deuxième produit ?", "Mon agence fait 80 000 € par mois en créant des automatisations IA pour des dentistes. Quelques clients demandent un produit de réceptionniste IA. Dois-je le construire comme un SaaS séparé, le proposer en option aux clients existants seulement, ou rester concentré sur l'agence ? Équipe de 6, environ 200 000 € de trésorerie."],
+  ["Quitter mon emploi ?", "Je gagne 180 000 € par an dans une entreprise tech. Mon activité annexe (une newsletter payante) rapporte 6 000 € par mois et a grandi de 8 % par mois cette année. J'ai 9 mois de dépenses de côté. Dois-je démissionner maintenant, dans 6 mois, ou garder les deux et recruter un rédacteur ?"],
+];
+const SAMPLES_EN = [
   ["Raise my prices?", "I run a coaching business doing $30k a month with 15 active clients at $2,000 each. I want to raise the price to $3,500. Options: raise for everyone now, raise for new clients only, or keep $2,000. Close rate is about 50% on sales calls. I'm leaning toward raising for everyone because I'm underpaid."],
   ["First salesperson?", "I'm a solo founder of a B2B SaaS at $25k MRR growing 5% a month. I do every sales call myself (about 20 hours a week) and I'm burning out. Should I hire a full-time account executive at $120k base, hire a part-time commission-only closer, or keep selling myself for six more months? I have $150k in the bank."],
   ["Second product?", "My agency makes $80k a month building AI automations for dentists. A few clients asked for an AI receptionist product. Should I build the receptionist as a separate SaaS, offer it as an add-on to existing clients only, or stay focused on the agency? Team of 6, about $200k cash."],
   ["Quit my job?", "I make $180k a year at a tech company. My side business (a paid newsletter) makes $6k a month and grew 8% a month this year. I have 9 months of expenses saved. Should I quit now, quit in 6 months, or keep both and hire a writer?"],
 ];
 
+const SAMPLES = lang === "fr" ? SAMPLES_FR : SAMPLES_EN;
+
 const EXAMPLE = t("I run a coaching business at $30k a month with 15 clients at $2,000 each. Should I raise to $3,500 for everyone, raise for new clients only, or keep $2,000? Close rate is about 50% and I have $40k in the bank. Success is $45k a month by March. I'm leaning toward raising for everyone because I'm underpaid.");
 
 // The how-to, shown in the side panel while the room is empty and in "How it works".
 const li = (...keys) => keys.map((k) => `<li><span>${t(k)}</span></li>`).join("");
-const GUIDE = `
+function guide() {
+  const own = state.runner === "api"; // the room runs councils itself: no Claude Code involved
+  const steps = own
+    ? li("Write your decision in the box under the street and press Convene the council.", "The Chair picks the advisors that fit your question. Then watch the council argue it out here.", "When the verdict lands, download it as a PDF.")
+    : (isStatic ? `<li><span>${t("Get Roast Room from GitHub.")} <a href="${REPO}" target="_blank" rel="noopener">${t("Download the project")}</a></span></li>` : "")
+      + li(isStatic ? "Open Claude Code in the project folder." : "Open Claude Code in this folder.", "Type <code>/roast-room</code> and your decision.", "Pick your advisors (the Chair recommends a board) and answer its questions. Then watch the council argue it out here.", "When the verdict lands, download it as a PDF.");
+  const intro = isStatic ? "This is a demo. To bring your own decision:" : state.demo ? "This is a demo: watch the example councils. With the password you can bring your own decision." : "";
+  return `
   <div class="guide">
     <div class="guide-sec">
       <h4>${t("How to use the Roast Room")}</h4>
-      ${isStatic ? `<p class="note" style="margin:0 0 8px">${t("This is a demo. To bring your own decision:")}</p>` : ""}
-      <ol>
-        ${isStatic ? `<li><span>${t("Get Roast Room from GitHub.")} <a href="${REPO}" target="_blank" rel="noopener">${t("Download the project")}</a></span></li>` : ""}
-        ${li(isStatic ? "Open Claude Code in the project folder." : "Open Claude Code in this folder.", "Type <code>/roast-room</code> and your decision.", "Pick your advisors (the Chair recommends a board) and answer its questions. Then watch the council argue it out here.", "When the verdict lands, download it as a PDF.")}
-      </ol>
+      ${intro ? `<p class="note" style="margin:0 0 8px">${t(intro)}</p>` : ""}
+      ${state.demo && !isStatic ? "" : `<ol>${steps}</ol>`}
     </div>
     <div class="guide-sec">
       <h4>${t("What to put in your question")}</h4>
       <ul>
         ${li("<b>The decision</b> in one line.", "<b>Your options.</b> Two or three. \"Keep doing what I do now\" counts.", "<b>Your numbers.</b> Revenue, cash, and team size.", "<b>Your limits.</b> Deadline, hours, and budget.", "<b>What success looks like</b>, and by when.", "<b>Which way you're leaning</b>, and why. The council tests it.")}
       </ul>
-      <p class="note" style="margin-top:8px">${t("Left something out? The Chair asks before the council starts.")}</p>
+      ${own ? "" : `<p class="note" style="margin-top:8px">${t("Left something out? The Chair asks before the council starts.")}</p>`}
     </div>
     <div class="guide-sec">
       <h4>${t("Example")}</h4>
       <div class="example">
-        <p><code>/roast-room</code> ${EXAMPLE.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>
-        <button class="ghost" type="button" data-copy-example>${t("Copy this example")}</button>
+        <p>${own ? "" : "<code>/roast-room</code> "}${EXAMPLE.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>
+        <button class="ghost" type="button" data-copy-example>${t(own ? "Use this example" : "Copy this example")}</button>
       </div>
     </div>
     <div class="guide-sec">
       <h4>${t("Good to know")}</h4>
       <ul>
-        ${li("<b>Pick your council:</b> the Chair recommends the advisors that fit your question and asks you to confirm. Add or drop anyone.", "<b>Full council:</b> 5 to 7 advisors, 3 rounds. For big calls that are hard to undo.", "<b>Quick:</b> add <code>--quick</code> for 4 advisors and 2 rounds. Uses far less of your plan.", "<b>Every council is saved.</b> Open Past sessions to replay one or download its PDF.", "<b>Add an advisor:</b> type <code>/newroaster</code> and a name. Change your default board with <code>/roast-room board</code>.")}
+        ${own
+          ? li("<b>Full council:</b> 5 to 7 advisors, 3 rounds. For big calls that are hard to undo.", "<b>Quick:</b> 4 advisors and 2 rounds. Faster and cheaper.", "<b>Every council is saved.</b> Open Past sessions to replay one or download its PDF.")
+          : li("<b>Pick your council:</b> the Chair recommends the advisors that fit your question and asks you to confirm. Add or drop anyone.", "<b>Full council:</b> 5 to 7 advisors, 3 rounds. For big calls that are hard to undo.", "<b>Quick:</b> add <code>--quick</code> for 4 advisors and 2 rounds. Uses far less of your plan.", "<b>Every council is saved.</b> Open Past sessions to replay one or download its PDF.", "<b>Add an advisor:</b> type <code>/newroaster</code> and a name. Change your default board with <code>/roast-room board</code>.")}
       </ul>
     </div>
   </div>`;
+}
 
 const SHAPES = ["base", "open", "mid", "blink"];
 // A seat's fighter frames live in /portraits/<key>-<shape>.png, cut from a sprite sheet by
@@ -74,9 +89,13 @@ async function boot() {
   translatePage();
   const lb = $("#langBtn"); lb.textContent = lang === "fr" ? "EN" : "FR"; lb.title = lang === "fr" ? "English" : "Français";
   lb.addEventListener("click", () => setLang(lang === "fr" ? "en" : "fr"));
-  if (isStatic) { $("#waiting").hidden = true; $("#waiting").id = "waitingLocal"; $("#demo").id = "waiting"; $("#historyDialog h3").textContent = t("Example councils"); $("#historyDialog .muted").textContent = t("Pick a council and watch it play."); $("#historyBtn").textContent = t("Example councils"); $("#demoRepo").href = REPO; }
+  const first = await api("seats");
+  const demo = isStatic || (first.locked && !first.unlocked);
+  state.demo = demo;
+  $("#demoUnlock").hidden = !(first.locked && !first.unlocked);
+  if (demo) { $("#waiting").hidden = true; $("#waiting").id = "waitingLocal"; $("#demo").id = "waiting"; $("#historyDialog h3").textContent = t("Example councils"); $("#historyDialog .muted").textContent = t("Pick a council and watch it play."); $("#historyBtn").textContent = t("Example councils"); $("#demoRepo").href = REPO; }
   const r = await refreshSeats();
-  state.runner = r.runner;
+  state.runner = demo ? "viewer" : r.runner;
   if (r.runner === "api" && !r.hasKey) toast(t("No ANTHROPIC_API_KEY found in .env. Add it and restart the server."));
   renderSeats(state.board);
   renderSamples();
@@ -88,7 +107,7 @@ async function boot() {
   typeIn($("#composer h2"));
   typeIn($("#waiting h2"));
   const ss = await api("sessions");
-  if (isStatic) { const want = new URLSearchParams(location.search).get("play"); if (want && ss.sessions.some((x) => x.id === want)) replay(want); }
+  if (demo) { const want = new URLSearchParams(location.search).get("play"); if (want && ss.sessions.some((x) => x.id === want)) replay(want); }
   else if (ss.running) attach(ss.running);
   else if (ss.live) attach(ss.live);
   if (!isStatic) { refreshUsage(); setInterval(watchForLive, 2500); }
@@ -197,7 +216,8 @@ function layoutStage() {
     stage.style.paddingTop = `${H}px`; // the scene sits on top; captions flow below it
   } else {
     stage.style.paddingTop = "";
-    const top = H * (floor + 0.035);
+    // while you write your question, the box comes up over the street like a menu
+    const top = stage.classList.contains("composing") ? H * 0.4 : H * (floor + 0.035);
     Object.assign(c.style, { left: `${W * 0.13}px`, width: `${W * 0.74}px`, top: `${top}px`, height: `${H - top - H * 0.02}px` });
   }
   const sp = state.speaking ? state.geo[state.speaking] : null;
@@ -220,7 +240,7 @@ function bindUI() {
     if (prompt.length < 10) return toast(t("Give the council a real decision, at least a sentence."));
     const mode = $('input[name="mode"]:checked').value;
     $("#convene").disabled = true;
-    const r = await fetch("/api/council", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt, mode }) });
+    const r = await fetch("/api/council", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ prompt, mode, lang }) });
     const j = await r.json();
     $("#convene").disabled = false;
     if (!r.ok) return toast(j.error || t("Could not start the council."));
@@ -234,9 +254,17 @@ function bindUI() {
   $("#waitHistory").addEventListener("click", openHistory);
   $("#waitGuide").addEventListener("click", openGuide);
   $("#demoPlay").addEventListener("click", openHistory);
+  $("#demoUnlock").addEventListener("click", () => { $("#unlockError").textContent = ""; $("#unlockDialog").showModal(); $("#unlockPassword").focus(); });
+  $("#unlockForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const r = await fetch("/api/unlock", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("#unlockPassword").value }) });
+    if (r.ok) return location.reload();
+    $("#unlockError").textContent = t(r.status === 429 ? "Too many tries. Wait fifteen minutes." : "Wrong password.");
+  });
   $("#guideBtn").addEventListener("click", openGuide);
   document.addEventListener("click", async (e) => {
     if (e.target.closest("[data-copy-example]")) {
+      if (state.runner === "api") { $("#prompt").value = EXAMPLE; $("#guideDialog").close?.(); $("#prompt").focus(); return; }
       try { await navigator.clipboard.writeText("/roast-room " + EXAMPLE); toast(t("Copied. Paste it into Claude Code.")); }
       catch { toast(t("Copy didn't work here. Select the text and copy it.")); }
     }
@@ -306,6 +334,7 @@ function reset() {
   $("#topic").hidden = true;
   $("#composer").hidden = state.runner !== "api";
   $("#waiting").hidden = state.runner === "api";
+  $("#stage").classList.toggle("composing", state.runner === "api");
   $("#caption").hidden = true;
   $("#cruxes").hidden = true;
   $("#plate").hidden = true;
@@ -313,7 +342,7 @@ function reset() {
   $("#newBtn").hidden = true;
   $("#verdictSheet").hidden = true;
   $("#panelHead").textContent = t("Getting started");
-  $("#feed").innerHTML = GUIDE;
+  $("#feed").innerHTML = guide();
   $$(".vote").forEach((b) => b.remove());
   renderSeats(state.board);
   $$(".seat").forEach((el) => { el.classList.remove("absent", "speaking", "thinking", "addressed"); $(".bust", el).dataset.shape = "base"; });
@@ -328,6 +357,8 @@ function begin(id) {
   state.session = id;
   $("#composer").hidden = true;
   $("#waiting").hidden = true;
+  $("#stage").classList.remove("composing");
+  layoutStage();
   $("#newBtn").hidden = false;
   $("#playbar").hidden = false;
   $("#panelHead").textContent = t("Key points");
@@ -864,7 +895,7 @@ function tickWait() {
 }
 
 function openGuide() {
-  $("#guideBody").innerHTML = GUIDE;
+  $("#guideBody").innerHTML = guide();
   const d = $("#guideDialog");
   if (!d.open) d.showModal();
 }
