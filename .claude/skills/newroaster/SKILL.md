@@ -1,6 +1,6 @@
 ---
 name: newroaster
-description: Use when someone wants to add a new advisor to the Roast Room, says "/newroaster", "add a roaster", "add a seat", "add [name] to the council", "build a seat for [name]", "I want [name] on my board", or wants their own advisor (themselves, a mentor, or any public figure) built from public work. Builds the seat the same way the original seven were built. It finds and fetches the person's public sources, extracts their frameworks, rules, positions, stories, and voice with parallel sub-agents, writes the brain, checks every quote is verbatim, writes the council agent, draws their 16-bit pixel portrait for the room (the same sprite style and talking frames as the other seats), and registers the seat in the roster (on the default board if asked). Also redoes a portrait ("/newroaster portrait <name>"). Not for running a council (that is /roast-room).
+description: Use when someone wants to add a new advisor to the Roast Room, says "/newroaster", "add a roaster", "add a seat", "add [name] to the council", "build a seat for [name]", "I want [name] on my board", or wants their own advisor (themselves, a mentor, or any public figure) built from public work. Builds the seat the same way the original seven were built. It finds and fetches the person's public sources, extracts their frameworks, rules, positions, stories, and voice with parallel sub-agents, writes the brain, checks every quote is verbatim, writes the council agent, cuts their 16-bit pixel fighter for the room from a sprite sheet (the same style and talking frames as the other seats), and registers the seat in the roster (on the default board if asked). Also redoes a portrait ("/newroaster portrait <name>"). Not for running a council (that is /roast-room).
 argument-hint: "[full name] [--quick | --deep] [--pillar \"...\"] [--default] | portrait <name>"
 ---
 
@@ -10,7 +10,7 @@ Adds one seat to the Roast Room. A seat is four things, and this skill makes all
 
 1. **A brain**: `.claude/skills/roast-room/brains/<slug>/`, eight files compiled from the person's public work, every quote verbatim with a source id.
 2. **An agent**: `.claude/agents/council-<key>.md`, the sub-agent that reasons and talks like them from that brain.
-3. **A portrait**: a 96x96 pixel portrait in the style of 16-bit arcade fighter select screens, in four frames (`<key>-base`, `-open`, `-mid`, `-blink`), drawn from a few traits (hair, beard, glasses, outfit) in the same style as the other seats.
+3. **A fighter**: a full-body pixel fighter for the street scene, in four frames (`<key>-base`, `-open`, `-mid`, `-blink`) plus `<key>-face` for the bars, cut from a sprite sheet the user provides (step 8). Until the sheet arrives the seat stands in as a dark mystery fighter.
 4. **A roster entry**: one line in `.claude/skills/roast-room/roster.json`, so `/roast-room` and the room know the seat exists.
 
 The raw sources stay in a local build folder that git ignores. Only the brain ships.
@@ -118,7 +118,7 @@ Write `.claude/agents/council-<key>.md` from `references/agent-template.md`. Fil
 ## Step 7: Register the seat
 
 ```bash
-node .claude/skills/newroaster/scripts/add_seat.mjs --key <key> --name "<Full Name>" --short "<Short>" --slug <slug> --pillar "<pillar>" --question "<question>" --dimension "<dimension>" --sprite '<traits as JSON, see step 8>' [--default] [--swap <key>]
+node .claude/skills/newroaster/scripts/add_seat.mjs --key <key> --name "<Full Name>" --short "<Short>" --slug <slug> --pillar "<pillar>" --question "<question>" --dimension "<dimension>" [--default] [--swap <key>]
 ```
 
 It refuses if the agent file or a brain file is missing. `--default` adds the seat to the default board; `--swap <key>` takes another seat off it in the same move. Then:
@@ -127,13 +127,14 @@ It refuses if the agent file or a brain file is missing. `--default` adds the se
 
 ## Step 8: Portrait
 
-Every seat gets a pixel portrait: an original caricature in the style of a 16-bit arcade fighter portrait (hard shading, heavy brows, strong jaw), drawn by `app/public/sprite.js` from a handful of traits, the same way the other twelve were made. No image API and no key are needed. Frames folder: `app/public/portraits/`.
+Every seat stands in the room as a full-body pixel fighter, cut from a sprite sheet. Frames folder: `app/public/portraits/` (`<key>-base.png`, `-open.png`, `-mid.png`, `-blink.png` for the talking loop, and `<key>-face.png` for the bars and the feed).
 
-1. **Pick the traits.** Look at one clear photo of the person if one is easy to find (their own channel avatar, their site, or Wikimedia Commons), or use what their public appearance is known for. Choose only from the trait list at the top of `app/public/sprite.js`: `skin`, `hair` and `hairColor`, `beard` and `beardColor`, `glasses`, `hat` and `hatColor`, `outfit`, `outfitColor`, `shirtColor`, `tieColor`, `eyes`, the face and frame (`jaw` square or soft, `build` broad or slim, `brow` fierce or calm), and for extra character `lips`, `lashes`, `earrings`, `necklace`, `age` (0 to 2) and `grin`. Name the signature item (a cap, thick glasses, a turtleneck). The sprite is a caricature in the room's style, not a likeness: never copy a character from a game or a show.
-2. **Save them** with `add_seat.mjs ... --sprite '<traits as JSON>'` (step 7), or for a seat already in the roster, rerun `add_seat.mjs` with the same fields plus `--sprite`.
-3. **Draw the frames:** `node app/scripts/sprites.mjs <key> --sheet <build>/sprite-sheet.png`, then open the sheet with Read: four frames, same face, the mouth and eyes the only change. If a trait reads wrong at this size (hair color too close to the skin, an outfit that disappears against the dark room), adjust it and draw again, once or twice.
+1. **Ask the user for a sprite sheet** of the new advisor: one image, flat dark background, the same character in several fighting poses side by side, in the style of the other seats (16-bit beat-'em-up fighter, facing right). The room has no image generator and needs no key; the user makes the sheet with the tool of their choice. The fighter is a caricature in the room's style: never copy a character from a game or a show.
+2. **List the poses:** `python3 tools/cut_sprites.py <key> <sheet> --list <build>/poses.png` (needs `pillow`, `numpy`, `scipy`), then open the image with Read. Each pose is numbered from 0.
+3. **Cut the frames:** `python3 tools/cut_sprites.py <key> <sheet> --frames <base>,<open>,<mid>,<blink> --scale <0.8 to 1.05>`. Pick a neutral stance for `base`, two poses with the mouth open or a gesture for `open` and `mid`, and one with the eyes closed for `blink` (reuse `base` if there is none). Use `--region x0,y0,x1,y1` when the sheet has several rows, and `--scale` so the fighter stands as tall as the others.
+4. **Check it in the room:** start the room and look at the seat on the street and in the bar at the top.
 
-A seat with no PNG frames still shows a sprite: the room draws one in the browser from its traits, or from its key and color when it has none.
+A seat with no frames yet stands in as a dark mystery fighter (`_unknown-*.png`), so the room works before the sheet arrives. Say so in the final message and tell the user how to add the sheet later (`/newroaster portrait <name>`).
 
 **Portrait only** (`/newroaster portrait <name>`): run this step alone for a seat already in `roster.json`, using its `key`, then tell the user to reload the room.
 
@@ -155,7 +156,7 @@ Tell the user, in under 150 words:
 - The brain: sources, words, years covered, and the files written.
 - How to use them now: `/roast-room ask <key> ...` for one answer, `/roast-room --seats <key>,buffett,... ...` to seat them, and `/roast-room board` to change the default board.
 - One line: restart Claude Code (or open a new session) so the seat loads as its own agent type; until then the council uses the fallback automatically.
-- One line: their pixel portrait is in the room (reload the page), and `/newroaster portrait <name>` redraws it with other traits.
+- One line: their fighter is in the room (reload the page), or the mystery fighter stands in until they give a sprite sheet; `/newroaster portrait <name>` cuts it.
 
 ## Without sub-agents (Codex or a runtime that cannot spawn agents)
 
@@ -167,5 +168,5 @@ Run steps 4 and 5 yourself, one batch at a time: extract a batch into its notes 
 - Every quote in the brain is verbatim and passes `check_quotes.mjs`. A line with no source is inference and says so.
 - Do not touch the other seats' brains or agents. Only `roster.json`'s `"seats"` and `"default"` change, through `add_seat.mjs`.
 - Plain English in everything you write yourself: short sentences, no em dashes, no filler.
-- A pixel portrait is part of every seat, drawn with `app/scripts/sprites.mjs` from traits in `roster.json`, in the same style as the others.
+- A pixel fighter is part of every seat, cut with `tools/cut_sprites.py` from a sprite sheet the user provides, in the same style as the others; until then the seat is the mystery fighter.
 - Cost: a standard seat is about 8 to 10 sub-agent runs. Say which depth you used.

@@ -125,7 +125,7 @@ Claude builds a new seat the way the original seven were built:
 4. **Extracts how they think**: parallel sub-agents read every source and pull out their frameworks, rules, positions, stories, and voice, with verbatim quotes.
 5. **Writes the brain** (`.claude/skills/roast-room/brains/<name>/`) and checks that every quote is word for word in the source it cites.
 6. **Writes the advisor's agent** (`.claude/agents/council-<name>.md`) and adds them to `roster.json`.
-7. **Draws their pixel portrait** for the room: a 16-bit sprite from a few traits (hair, beard, glasses, outfit), in the same style as the other advisors.
+7. **Puts their fighter in the room**: cut from a sprite sheet you provide, in the same 16-bit style as the other advisors. Until then a mystery fighter stands in.
 8. **Tests the new seat** on a sample question, then tells you how to use it.
 
 | Depth | Sources | Good for |
@@ -138,7 +138,7 @@ A standard build is about 8 to 10 sub-agent runs, so it uses a real share of you
 
 You can build an advisor from public figures, living or historical, with a real body of public work, or from your own material (your posts, transcripts, notes) if you want yourself or a consenting mentor on the board. The raw sources stay on your machine; only the brain, which holds short quotes and paraphrase, is meant to be committed.
 
-**Their face in the room:** `/newroaster` also draws the new advisor's 16-bit sprite. It picks a few traits (skin, hair, beard, glasses, hat, outfit and colors), saves them under `"sprite"` in `roster.json`, and runs `node app/scripts/sprites.mjs <key>`, which writes the four talking frames (base, mouth open, mouth "oh", blink) to `app/public/portraits/`. No image API or key is needed. A seat with no frames yet is drawn in the browser from its traits, or from its key and color. To redraw a sprite with other traits, run `/newroaster portrait <name>`.
+**Their fighter in the room:** give `/newroaster` one sprite sheet of the new advisor (flat dark background, a few fighting poses side by side, facing right). `tools/cut_sprites.py` cuts it into the four talking frames (base, two gestures, blink) and a face for the bars, and writes them to `app/public/portraits/`. It needs Python with `pillow`, `numpy` and `scipy`; the room itself still needs only Node. A seat with no frames yet stands in as a dark mystery fighter. To redo one later: `/newroaster portrait <name>`.
 
 YouTube transcripts work best with [yt-dlp](https://github.com/yt-dlp/yt-dlp) installed, and PDFs need `pdftotext` ([Poppler](https://poppler.freedesktop.org)). Both are optional: without them, Claude falls back to YouTube's own captions and reads PDFs itself.
 
@@ -166,7 +166,7 @@ If you'd rather type a decision straight into the room, copy `.env.example` to `
 | `.claude/skills/roast-room/roster.json` | Every advisor, your default board, and how the board is picked |
 | `.claude/skills/newroaster/` | The `/newroaster` skill and its scripts: fetch sources, check quotes, register a seat |
 | `.claude/agents/` | One agent per advisor (`council-<name>.md`) |
-| `app/` | The room: a zero-dependency Node server, the web page, the pixel scene and sprites, and the PDF builder |
+| `app/` | The room: a zero-dependency Node server, the web page, the pixel street scene, the fighters' frames, and the PDF builder |
 | `sessions/` | Your councils (kept out of git) and the three examples |
 | `build/` | Raw sources `/newroaster` fetched (kept out of git) |
 
@@ -182,10 +182,10 @@ Only the look. The council, the prompts, the brains, the scoring and the session
 
 | Part | Original | This edition |
 |---|---|---|
-| Advisors | 3D cartoon portraits made with an image API | Original 96x96 portraits in a 16-bit arcade fighter style (hard cel shading, heavy brows, strong jaws), drawn in code from traits in `roster.json` (`app/public/sprite.js`, `app/scripts/sprites.mjs`) |
-| The room | Dark blue stage with a glowing table | Pixel tavern: brick wall, night windows, pennants in the advisors' colors, flickering torches, wooden round table (`app/public/scene.js`) |
+| Advisors | 3D cartoon portraits made with an image API | Full-body 16-bit fighters, cut from sprite sheets supplied by Caameleon (`tools/cut_sprites.py`, frames in `app/public/portraits/`). Bezos has no sheet yet and stands in as a mystery fighter |
+| The room | Dark blue stage with a glowing table | A beat-'em-up street at dusk: waterfront, red suspension bridge, the Roast Room's neon storefront, wet pavement, a bar per advisor across the top (`app/public/scene.js`) |
 | Type and UI | Montserrat, rounded cards | Press Start 2P and Pixelify Sans, square windows with hard shadows, RPG dialog box for each line (`app/public/pixel.css`) |
 | PDF | AIS logo and blue accent | Flame emblem, pixel masthead, flame orange accent |
-| `/newroaster` portraits | Photo plus kie.ai image jobs | Traits plus `sprites.mjs`, no key needed |
+| `/newroaster` portraits | Photo plus kie.ai image jobs | A sprite sheet plus `cut_sprites.py`, no key needed |
 
-Redraw every sprite after changing traits: `node app/scripts/sprites.mjs` (add `--sheet sheet.png` for a contact sheet).
+Recut a fighter from its sheet: `python3 tools/cut_sprites.py <key> <sheet> --list poses.png` to number the poses, then `--frames base,open,mid,blink`.

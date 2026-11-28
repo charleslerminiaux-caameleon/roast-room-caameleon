@@ -3,12 +3,8 @@
 //
 //   node .claude/skills/newroaster/scripts/add_seat.mjs --key naval --name "Naval Ravikant" --short Naval \
 //     --slug naval-ravikant --pillar "Leverage and wealth" --question "Does this build leverage you own?" \
-//     --dimension "Leverage and long-term wealth" [--color "#22b8a0"] [--default] [--swap <key>] \
-//     [--sprite '{"skin":"brown","hair":"buzz","beard":"stubble","outfit":"turtleneck","outfitColor":"#1d2a2a"}']
+//     --dimension "Leverage and long-term wealth" [--color "#22b8a0"] [--default] [--swap <key>]
 //
-// --sprite sets the traits of the seat's pixel portrait (see app/public/sprite.js for every trait);
-// run `node app/scripts/sprites.mjs <key>` afterward to draw the frames. Without it, an existing
-// seat keeps its traits and a new seat gets traits picked from its key.
 // Checks the agent file and the brain exist first, so a half-built seat never reaches the table.
 // --default puts the seat on the default board; --swap <key> takes that seat off the board in
 // the same move (the board holds at most nine). Running it again for the same key updates it.
@@ -32,7 +28,6 @@ const seat = {
   name: opt("name"), short: opt("short"), initials: opt("initials"), slug: opt("slug"),
   pillar: opt("pillar"), question: opt("question"), dimension: opt("dimension"), color: opt("color"),
 };
-if (opt("sprite")) { try { seat.sprite = JSON.parse(opt("sprite")); } catch { fail("--sprite must be JSON, like '{\"hair\":\"short\"}'"); } }
 for (const f of ["key", "name", "short", "slug", "pillar", "question", "dimension"]) if (!seat[f]) fail(`--${f} is required`);
 if (!/^[a-z][a-z0-9]{1,15}$/.test(seat.key)) fail("--key must be 2 to 16 lowercase letters or digits, starting with a letter");
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(seat.slug)) fail("--slug must look like first-last");
@@ -53,8 +48,6 @@ if (!/^#[0-9a-f]{6}$/i.test(seat.color || "")) {
   seat.color = PALETTE.find((c) => !used.has(c)) || PALETTE[r.seats.length % PALETTE.length];
 }
 const at = r.seats.findIndex((s) => s.key === seat.key);
-if (at >= 0 && !seat.sprite && r.seats[at].sprite) seat.sprite = r.seats[at].sprite;
-if (!seat.sprite) delete seat.sprite;
 if (at >= 0) r.seats[at] = seat; else r.seats.push(seat);
 
 const swap = opt("swap");

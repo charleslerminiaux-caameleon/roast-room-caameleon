@@ -1,6 +1,5 @@
 import { downloadVerdictPdf } from "./pdf.js";
-import { spriteDataUrl } from "./sprite.js";
-import { drawWall, drawTable, animateWall, pixelSize } from "./scene.js";
+import { drawWall, animateWall, GROUND } from "./scene.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -59,19 +58,14 @@ const GUIDE = `
   </div>`;
 
 const SHAPES = ["base", "open", "mid", "blink"];
-// A seat's pixel frames live in /portraits/<key>-<shape>.png (drawn by app/scripts/sprites.mjs from the
-// "sprite" traits in roster.json). A seat with no PNG yet is drawn right here in the browser from the
-// same traits, so a seat added with /newroaster always has a face whose mouth and eyes move.
+// A seat's fighter frames live in /portraits/<key>-<shape>.png, cut from a sprite sheet by
+// tools/cut_sprites.py, plus <key>-face.png for the bars and the feed. A seat with no frames yet
+// (one just added with /newroaster) stands in as a dark mystery fighter until its sheet is cut.
 const portrait = (key, shape = "base") => {
   const have = state.byKey[key]?.portraits || {};
-  return have[shape] || (have.base && !SHAPES.some((sh) => sh !== "base" && !have[sh]) ? have.base : null) || drawnBust(key, shape);
+  return have[shape] || have.base || `/portraits/_unknown-${shape === "face" ? "face" : "base"}.png`;
 };
-const bustCache = new Map();
-function drawnBust(key, shape) {
-  const id = `${key}-${shape}`;
-  if (!bustCache.has(id)) { const s = state.byKey[key] || { key }; bustCache.set(id, spriteDataUrl(s.sprite || {}, shape, s)); }
-  return bustCache.get(id);
-}
+const avatar = (key) => state.byKey[key]?.portraits?.face || "/portraits/_unknown-face.png";
 const ROUND_NAME = ["", "Opening", "Debate", "Vote"];
 
 const state = {
@@ -108,7 +102,6 @@ async function refreshSeats() {
   state.byKey = Object.fromEntries(r.seats.map((s) => [s.key, s]));
   state.board = (r.board?.default || []).filter((k) => state.byKey[k]);
   if (!state.board.length) state.board = r.seats.slice(0, 7).map((s) => s.key);
-  bustCache.clear();
   return r;
 }
 
@@ -158,55 +151,53 @@ function renderSeats(keys) {
     </div>`).join("");
   $("#plates").innerHTML = seats.map((s) => `
     <div class="nameplate" id="plate-${s.key}" data-seat="${s.key}">
-      <b>${esc(s.short === "Gary V" ? "Gary V" : s.name)}</b>
+      <img class="hud-face" src="${avatar(s.key)}" alt="">
+      <b>${esc(s.short)}</b>
       <small>${esc(s.pillar)}</small>
+      <span class="life"><i></i></span>
       <div class="meta"><span class="pips" title="Weight on this decision"></span><span class="chip" hidden></span><span class="score" hidden></span></div>
     </div>`).join("");
   layoutStage();
   startBlinking();
 }
 
-// The table is an ellipse seen from the front. Seats sit along its far edge: the
-// middle seat is farthest (higher, smaller), the end seats nearest (lower, bigger).
+// A beat-'em-up stage: the fighters stand on the pavement in two staggered rows (back row
+// smaller and higher, front row bigger and lower), all turned toward the middle of the street.
+// Their bars sit across the top, and the dialog box across the bottom.
+const SPRITE = { w: 400, h: 440 }; // the canvas every frame shares (tools/cut_sprites.py)
 function layoutStage() {
   const stage = $("#stage");
   const W = stage.clientWidth;
   const narrow = matchMedia("(max-width: 820px)").matches;
-  const H = narrow ? Math.round(W * 0.62) : stage.clientHeight;
-  const cx = W / 2, cy = H * (narrow ? 0.98 : 0.9), rx = W * 0.48, ry = H * (narrow ? 0.46 : 0.42);
-  const t = $("#table");
-  const P = pixelSize(W);
-  Object.assign(t.style, { left: `${cx - rx}px`, top: `${cy - ry}px` });
-  drawTable(t, rx * 2, ry * 2, P);
+  const H = narrow ? Math.round(W * 0.66) : stage.clientHeight;
   drawWall($("#wall"), W, H, state.table.map((k) => state.byKey[k]?.color).filter(Boolean));
-  const edge = (x) => cy - ry * Math.sqrt(Math.max(0, 1 - ((x - cx) / rx) ** 2));
-  // seats spread evenly along the far edge; past seven they shrink to fit
   const n = state.table.length;
   const xs = n === 1 ? [0.5] : state.table.map((_, i) => 0.085 + (0.83 * i) / (n - 1));
-  const fit = Math.min(1, 6 / Math.max(1, n - 1));
+  const fit = Math.min(1, 7.5 / Math.max(1, n));
+  const plates = $("#plates");
+  plates.style.gridTemplateColumns = `repeat(${n > 8 || (narrow && n > 4) ? Math.ceil(n / 2) : Math.max(1, n)}, minmax(0, 1fr))`;
+  const floor = narrow ? 0.96 : 0.66; // where the front row's feet land
   state.geo = {};
   state.table.forEach((k, i) => {
     const s = state.byKey[k];
     const x = W * xs[i];
-    const d = ((x - cx) / rx) ** 2;
-    const size = H * (narrow ? 0.5 + 0.08 * d : 0.37 + 0.07 * d) * fit;
-    const bottom = edge(x) + size * 0.1;
+    const front = i % 2 === 1;
+    const size = H * (narrow ? (front ? 0.6 : 0.54) : (front ? 0.44 : 0.4)) * fit; // the frame's height
+    const width = size * SPRITE.w / SPRITE.h;
+    const bottom = H * (front ? floor : floor - (narrow ? 0.07 : 0.055));
     const el = $(`#seat-${s.key}`);
-    Object.assign(el.style, { left: `${x - size / 2}px`, top: `${bottom - size}px`, width: `${size}px`, height: `${size}px`, zIndex: 10 + Math.round(d * 10) });
-    const pl = $(`#plate-${s.key}`);
-    pl.style.left = `${x}px`;
-    pl.style.top = `${edge(x) + H * 0.01}px`; // straddles the table edge, over the chest
-    state.geo[s.key] = { x, head: bottom - size * 0.72, top: bottom - size * 0.9, size };
+    Object.assign(el.style, { left: `${x - width / 2}px`, top: `${bottom - size}px`, width: `${width}px`, height: `${size}px`, zIndex: 10 + (front ? 6 : 0) });
+    el.classList.toggle("flip", x > W / 2 + 1);
+    Object.assign($(`#plate-${s.key}`).style, { left: "", top: "" });
+    state.geo[s.key] = { x, head: bottom - size * 0.72, top: bottom - size * 0.86, size: size * 0.8 };
   });
   const c = $("#center");
   if (narrow) {
     stage.style.paddingTop = `${H}px`; // the scene sits on top; captions flow below it
   } else {
     stage.style.paddingTop = "";
-    // the captions start below the lowest nameplate they could collide with
-    const inner = (n > 2 ? state.table.slice(1, -1) : state.table).map((k) => $(`#plate-${k}`));
-    const top = Math.max(...inner.map((p) => p.offsetTop + p.offsetHeight / 2)) + H * 0.035;
-    Object.assign(c.style, { left: `${W * 0.2}px`, width: `${W * 0.6}px`, top: `${top}px`, height: `${H - top - H * 0.09}px` });
+    const top = H * (floor + 0.035);
+    Object.assign(c.style, { left: `${W * 0.13}px`, width: `${W * 0.74}px`, top: `${top}px`, height: `${H - top - H * 0.02}px` });
   }
   const sp = state.speaking ? state.geo[state.speaking] : null;
   if (sp) moveSpot(state.speaking);
@@ -324,7 +315,7 @@ function reset() {
   $$(".vote").forEach((b) => b.remove());
   renderSeats(state.board);
   $$(".seat").forEach((el) => { el.classList.remove("absent", "speaking", "thinking", "addressed"); $(".bust", el).dataset.shape = "base"; });
-  $$(".nameplate").forEach((el) => { el.classList.remove("absent", "speaking"); $(".chip", el).hidden = true; $(".score", el).hidden = true; $(".pips", el).innerHTML = ""; });
+  $$(".nameplate").forEach((el) => { el.classList.remove("absent", "speaking"); $(".chip", el).hidden = true; $(".score", el).hidden = true; $(".pips", el).innerHTML = ""; $(".life i", el).style.width = ""; });
   $("#spot").classList.remove("on");
   $$(".stepper li").forEach((li) => li.classList.remove("active", "done"));
   drawLinks();
@@ -495,7 +486,7 @@ function captionFor(who) {
   c.style.animation = "none"; void c.offsetWidth; c.style.animation = "";
   const s = state.byKey[who];
   $("#capAv").className = `cap-av${s ? "" : " chair"}`;
-  $("#capAv").innerHTML = `<img src="${s ? portrait(who) : "/brand/flame-128.png"}" alt="">`;
+  $("#capAv").innerHTML = `<img src="${s ? avatar(who) : "/brand/flame-128.png"}" alt="">`;
   $("#capWho").textContent = s ? s.name : "The Chair";
 }
 
@@ -591,7 +582,7 @@ async function onSeatDone(ev) {
     stamp.textContent = v.toUpperCase();
     $(`#seat-${seat}`).appendChild(stamp);
   } else chip.textContent = stanceWord(parsed.stance);
-  if (top) { const sc = $(".score", pl); sc.hidden = false; sc.textContent = `${top.id} ${top.v}`; sc.title = `Highest score: option ${top.id}`; }
+  if (top) { const sc = $(".score", pl); sc.hidden = false; sc.textContent = `${top.id} ${top.v}`; sc.title = `Highest score: option ${top.id}`; $(".life i", pl).style.width = `${Math.max(8, Math.min(100, top.v * 10))}%`; }
   setSpeaker(null);
   void s;
 }
@@ -608,7 +599,7 @@ function topOption(scores = {}) {
   return e ? { id: e[0], v: e[1] } : null;
 }
 const shorten = (t, n) => (t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : t);
-const face = (k) => `<img src="${portrait(k)}" alt="${esc(state.byKey[k]?.short || k)}" title="${esc(state.byKey[k]?.short || k)}">`;
+const face = (k) => `<img src="${avatar(k)}" alt="${esc(state.byKey[k]?.short || k)}" title="${esc(state.byKey[k]?.short || k)}">`;
 
 async function onCruxes(ev) {
   setSpeaker(null);
@@ -640,7 +631,7 @@ function drawLinks() {
   const w = stage.clientWidth, h = stage.clientHeight;
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   const links = state.links || [];
-  const col = "#38bdf8";
+  const col = "#ffe14a";
   svg.innerHTML = `<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker></defs>` +
     links.map(({ from, to }, i) => {
       const a = state.geo[from], b = state.geo[to];
@@ -673,7 +664,7 @@ function feedCard(round, seat, parsed) {
   const top = topOption(parsed.optionScores);
   const tgt = parsed.disagreeWith ? state.byKey[parsed.disagreeWith]?.short : "";
   const what = round === 1 ? `${stanceWord(parsed.stance)}${top ? `, backs ${top.id}` : ""}` : round === 2 ? (tgt ? `vs ${tgt}` : "Debate") : `Votes ${parsed.vote || "endorse"}`;
-  d.innerHTML = `<img class="av" src="${portrait(seat)}" alt=""><div><div class="h">${esc(s.short)}<span class="r">${esc(what)}</span></div><p>${esc(lineFor(round, parsed, 105))}</p></div>`;
+  d.innerHTML = `<img class="av" src="${avatar(seat)}" alt=""><div><div class="h">${esc(s.short)}<span class="r">${esc(what)}</span></div><p>${esc(lineFor(round, parsed, 105))}</p></div>`;
   feedAppend(d);
 }
 
@@ -683,7 +674,7 @@ function openCard(seat, round) {
   const r = round || rounds[0];
   const c = state.cards[r]?.[seat];
   $("#cardBody").innerHTML = `
-    <div class="card-head"><img src="${portrait(seat)}" alt=""><div><div class="label">${esc(s.pillar)}</div><h3>${esc(s.name)}</h3><p class="muted" style="margin:0">Owns the question: ${esc(s.question)}</p></div></div>
+    <div class="card-head"><img src="${avatar(seat)}" alt=""><div><div class="label">${esc(s.pillar)}</div><h3>${esc(s.name)}</h3><p class="muted" style="margin:0">Owns the question: ${esc(s.question)}</p></div></div>
     ${rounds.length > 1 ? `<p style="margin:0 0 6px">${rounds.slice().reverse().map((x) => `<button class="ghost" data-r="${x}" style="margin-right:6px">${ROUND_NAME[x]}</button>`).join("")}</p>` : ""}
     ${c ? `<pre>${esc(c.text)}</pre>${c.quotes.length ? `<ul class="qcheck">${c.quotes.map((q) => `<li class="${q.verified ? "" : "bad"}">"${esc(shorten(q.quote, 110))}" (${q.source}) ${q.verified ? "verified in the brain" : "not found in the brain"}</li>`).join("")}</ul>` : ""}` : `<p class="muted">This seat has not spoken yet.</p>`}
     <p class="muted" style="font-size:12px">A simulated advisor built from ${esc(s.name)}'s public work. Not the person.</p>`;
@@ -725,8 +716,8 @@ function onVerdict(ev) {
         <div class="opt ${o.id === v.recommended ? "lead" : ""}"><span class="id">${o.id}</span><span class="label">${esc(o.label)}</span><span class="val">${v.scores[o.id]?.score ?? "-"}</span><span class="bar"><i style="width:${(v.scores[o.id]?.score || 0) * 10}%"></i></span></div>`).join("")}</div>
         <p class="v-meta">Confidence ${v.confidence ?? "-"}/10${v.votes ? ` · ${v.votes.endorse || 0} endorse, ${v.votes.amend || 0} amend, ${v.votes.dissent || 0} dissent` : ""}</p>
       </div>
-      <div class="v-sec"><h3>Why</h3><ul class="v-why">${v.why.slice(0, 3).map((w) => { const k = seatKey(w.seat); return `<li>${k ? `<img class="av" src="${portrait(k)}" alt="">` : ""}<span>${short(w.point, 150)}</span></li>`; }).join("")}</ul></div>
-      <div class="v-sec"><h3>Watch out</h3><div class="minority"><div class="who">${mk ? `<img class="av" src="${portrait(mk)}" alt="">` : ""}${esc(seatName(v.minority.seat))}</div><q>${short(v.minority.quote, 170)}</q></div></div>
+      <div class="v-sec"><h3>Why</h3><ul class="v-why">${v.why.slice(0, 3).map((w) => { const k = seatKey(w.seat); return `<li>${k ? `<img class="av" src="${avatar(k)}" alt="">` : ""}<span>${short(w.point, 150)}</span></li>`; }).join("")}</ul></div>
+      <div class="v-sec"><h3>Watch out</h3><div class="minority"><div class="who">${mk ? `<img class="av" src="${avatar(mk)}" alt="">` : ""}${esc(seatName(v.minority.seat))}</div><q>${short(v.minority.quote, 170)}</q></div></div>
       <div class="v-sec"><h3>Next steps</h3><ul class="v-steps">${v.next_steps.slice(0, 3).map((n) => `<li><b>${esc(n.when)}</b> ${short(n.action, 120)}</li>`).join("")}</ul>
         <p class="v-meta"><b>Kill it if:</b> ${short(v.kill_criteria, 140)}</p></div>
     </div>
@@ -736,7 +727,7 @@ function onVerdict(ev) {
         <div class="v-sec"><h3>Conditions</h3><ol>${v.conditions.map((c) => `<li>${esc(c)}</li>`).join("")}</ol></div>
         <div class="v-sec v-wide"><h3>Scorecard</h3>
           <table class="scorecard"><thead><tr><th>Seat</th><th>Weight</th>${state.options.map((o) => `<th>${o.id}</th>`).join("")}<th>Their line</th></tr></thead><tbody>
-          ${seats.map((x) => { const s = state.byKey[x.key]; return `<tr><td><span class="who"><img class="av" src="${portrait(x.key)}" alt="">${esc(s.short)}</span></td><td class="n">${x.weight}</td>${state.options.map((o) => `<td class="n">${x.optionScores?.[o.id] ?? "-"}</td>`).join("")}<td class="line">${short(x.oneLine, 150)}</td></tr>`; }).join("")}
+          ${seats.map((x) => { const s = state.byKey[x.key]; return `<tr><td><span class="who"><img class="av" src="${avatar(x.key)}" alt="">${esc(s.short)}</span></td><td class="n">${x.weight}</td>${state.options.map((o) => `<td class="n">${x.optionScores?.[o.id] ?? "-"}</td>`).join("")}<td class="line">${short(x.oneLine, 150)}</td></tr>`; }).join("")}
           </tbody></table>
           <p class="muted" style="font-size:11.5px;margin-top:8px">Weighted by how much each pillar matters here. ${state.options.map((o) => `${o.id}: ${esc(v.scores[o.id]?.math || "")}`).join(" · ")}</p></div>
         <div class="v-sec"><h3>Cheapest test</h3><p>${esc(v.cheapest_test)}</p><h3>Revisit</h3><p>${esc(v.revisit)}</p></div>
