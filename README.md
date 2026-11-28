@@ -214,6 +214,7 @@ Any Node host works the same way. Start command: `node app/server.mjs`. Settings
 | `COUNCIL_RUNNER=api` | Let the room run councils itself |
 | `ANTHROPIC_API_KEY` | The key the councils are billed to. Set it on the host, never in the repository |
 | `ROOM_PASSWORD` | Visitors without it can only watch the example councils. With it you can start a council and see the ones run on the site |
+| `ROOM_PRIVATE=1` | Without the password a visitor sees no council at all, only the street and the lock |
 | `MAX_COUNCILS_PER_DAY` | A daily ceiling on councils, so a leaked password cannot empty the account |
 
 Councils run on the site are saved on the host's disk. On most hosts that disk is wiped at each redeploy unless you attach a persistent one, so download the PDF of a verdict you want to keep.

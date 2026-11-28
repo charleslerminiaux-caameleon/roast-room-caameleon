@@ -23,6 +23,8 @@ watch.startWatching();
 //   HOST=0.0.0.0             listen on every interface (default: this machine only)
 //   ROOM_PASSWORD=...        only someone with the password can start a council or see the
 //                            councils that were run here; everyone else gets the examples
+//   ROOM_PRIVATE=1           without the password a visitor sees no council at all, not even
+//                            the examples: only the street and the lock
 //   MAX_COUNCILS_PER_DAY=20  a ceiling on what the API key can spend in a day
 const HOST = process.env.HOST || "127.0.0.1";
 const PASSWORD = env("ROOM_PASSWORD");
@@ -31,7 +33,8 @@ const TOKEN = PASSWORD ? crypto.createHmac("sha256", PASSWORD).update("roast-roo
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const unlocked = (req) => !PASSWORD || (req.headers.cookie || "").split(/;\s*/).some((c) => c.startsWith("rr=") && same(c.slice(3), TOKEN));
 // the example councils ship with the project and are fine for anyone to watch
-const isExample = (s) => /example/.test(s.id) || /example/.test(path.basename(path.dirname(s.file || "")));
+const PRIVATE = Boolean(PASSWORD) && /^(1|true|yes)$/i.test(env("ROOM_PRIVATE"));
+const isExample = (s) => !PRIVATE && (/example/.test(s.id) || /example/.test(path.basename(path.dirname(s.file || ""))));
 const daily = { day: "", n: 0 };
 const fails = new Map(); // wrong passwords per address, to slow down guessing
 
@@ -54,7 +57,7 @@ const server = http.createServer(async (req, res) => {
       // portraits: which of the four mouth shapes exist for each seat (a seat with none gets a drawn bust)
       const frame = (key, sh) => ["webp", "png", "jpg"].map((x) => `${key}-${sh}.${x}`).find((f) => fs.existsSync(path.join(PUBLIC, "portraits", f)));
       const seats = loadRoster().map((s) => ({ ...s, portraits: Object.fromEntries(["base", "open", "mid", "blink", "face"].map((sh) => [sh, frame(s.key, sh)]).filter(([, f]) => f).map(([sh, f]) => [sh, `/portraits/${f}`])) }));
-      return send(res, 200, { seats, board: BOARD, models: MODELS, runner: RUNNER, hasKey: Boolean(env("ANTHROPIC_API_KEY")), locked: Boolean(PASSWORD), unlocked: unlocked(req) });
+      return send(res, 200, { seats, board: BOARD, models: MODELS, runner: RUNNER, hasKey: Boolean(env("ANTHROPIC_API_KEY")), locked: Boolean(PASSWORD), unlocked: unlocked(req), private: PRIVATE });
     }
     if (p === "/api/unlock" && req.method === "POST") {
       const who = req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.socket.remoteAddress || "?";

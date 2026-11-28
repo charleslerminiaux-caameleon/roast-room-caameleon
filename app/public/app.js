@@ -35,7 +35,7 @@ function guide() {
     ? li("Write your decision in the box under the street and press Convene the council.", "The Chair picks the advisors that fit your question. Then watch the council argue it out here.", "When the verdict lands, download it as a PDF.")
     : (isStatic ? `<li><span>${t("Get Roast Room from GitHub.")} <a href="${REPO}" target="_blank" rel="noopener">${t("Download the project")}</a></span></li>` : "")
       + li(isStatic ? "Open Claude Code in the project folder." : "Open Claude Code in this folder.", "Type <code>/roast-room</code> and your decision.", "Pick your advisors (the Chair recommends a board) and answer its questions. Then watch the council argue it out here.", "When the verdict lands, download it as a PDF.");
-  const intro = isStatic ? "This is a demo. To bring your own decision:" : state.demo ? "This is a demo: watch the example councils. With the password you can bring your own decision." : "";
+  const intro = isStatic ? "This is a demo. To bring your own decision:" : state.private ? "Enter the password to bring a decision to the council." : state.demo ? "This is a demo: watch the example councils. With the password you can bring your own decision." : "";
   return `
   <div class="guide">
     <div class="guide-sec">
@@ -93,6 +93,14 @@ async function boot() {
   const demo = isStatic || (first.locked && !first.unlocked);
   state.demo = demo;
   $("#demoUnlock").hidden = !(first.locked && !first.unlocked);
+  state.private = Boolean(demo && first.private);
+  if (demo && first.private) { // a private room: nothing to watch without the password
+    $("#demo h2").textContent = t("This room is private");
+    $("#demo p").textContent = t("Enter the password to bring a decision to the council.");
+    $("#demo .pulse span").textContent = t("Locked");
+    $("#demoPlay").hidden = true; $("#demoRepo").hidden = true; $("#historyBtn").hidden = true;
+    $("#demo .row").appendChild($("#demoUnlock")); $("#demoUnlock").className = "convene";
+  }
   if (demo) { $("#waiting").hidden = true; $("#waiting").id = "waitingLocal"; $("#demo").id = "waiting"; $("#historyDialog h3").textContent = t("Example councils"); $("#historyDialog .muted").textContent = t("Pick a council and watch it play."); $("#historyBtn").textContent = t("Example councils"); $("#demoRepo").href = REPO; }
   const r = await refreshSeats();
   state.runner = demo ? "viewer" : r.runner;
