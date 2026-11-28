@@ -2,7 +2,7 @@
 
 ![The Roast Room, 16-bit edition](docs/room.jpg)
 
-**A pixel-art edition of [Roast Room](https://github.com/nateherkai/roast-room).** Everything works exactly like the original (the `/roast-room` council in Claude Code, the twelve advisors, the rounds, the scored verdict, the PDF, past sessions). Only the look changed: the room is a 16-bit tavern with a round table, flickering torches and night windows, and every advisor is an original pixel sprite that talks and blinks. See [What changed in this edition](#what-changed-in-this-edition).
+**A pixel-art edition of [Roast Room](https://github.com/nateherkai/roast-room).** Everything works exactly like the original (the `/roast-room` council in Claude Code, the twelve advisors, the rounds, the scored verdict, the PDF, past sessions). Only the look changed: the room is a 16-bit tavern with a round table, flickering torches and night windows, and every advisor is an original pixel portrait, drawn like a 16-bit arcade fighter's select-screen picture, that talks and blinks. See [What changed in this edition](#what-changed-in-this-edition).
 
 Bring a hard business decision and a council of AI advisors argues it out, then hands you a scored verdict and a one-click PDF. Twelve advisors ship with it, each built from that person's public work: their letters, essays, talks, and videos. For each question, the Chair recommends who should sit on the council and you confirm. The council runs in Claude Code, and a small local web app shows them around a table talking it through. Want someone else at the table? Type `/newroaster` and a name, and Claude builds that advisor the same way.
 
@@ -182,7 +182,7 @@ Only the look. The council, the prompts, the brains, the scoring and the session
 
 | Part | Original | This edition |
 |---|---|---|
-| Advisors | 3D cartoon portraits made with an image API | Original 16-bit sprites drawn in code from traits in `roster.json` (`app/public/sprite.js`, `app/scripts/sprites.mjs`) |
+| Advisors | 3D cartoon portraits made with an image API | Original 96x96 portraits in a 16-bit arcade fighter style (hard cel shading, heavy brows, strong jaws), drawn in code from traits in `roster.json` (`app/public/sprite.js`, `app/scripts/sprites.mjs`) |
 | The room | Dark blue stage with a glowing table | Pixel tavern: brick wall, night windows, pennants in the advisors' colors, flickering torches, wooden round table (`app/public/scene.js`) |
 | Type and UI | Montserrat, rounded cards | Press Start 2P and Pixelify Sans, square windows with hard shadows, RPG dialog box for each line (`app/public/pixel.css`) |
 | PDF | AIS logo and blue accent | Flame emblem, pixel masthead, flame orange accent |

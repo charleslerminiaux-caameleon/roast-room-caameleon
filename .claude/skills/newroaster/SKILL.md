@@ -10,7 +10,7 @@ Adds one seat to the Roast Room. A seat is four things, and this skill makes all
 
 1. **A brain**: `.claude/skills/roast-room/brains/<slug>/`, eight files compiled from the person's public work, every quote verbatim with a source id.
 2. **An agent**: `.claude/agents/council-<key>.md`, the sub-agent that reasons and talks like them from that brain.
-3. **A portrait**: a 16-bit pixel sprite in four frames (`<key>-base`, `-open`, `-mid`, `-blink`), drawn from a few traits (hair, beard, glasses, outfit) in the same style as the other seats.
+3. **A portrait**: a 96x96 pixel portrait in the style of 16-bit arcade fighter select screens, in four frames (`<key>-base`, `-open`, `-mid`, `-blink`), drawn from a few traits (hair, beard, glasses, outfit) in the same style as the other seats.
 4. **A roster entry**: one line in `.claude/skills/roast-room/roster.json`, so `/roast-room` and the room know the seat exists.
 
 The raw sources stay in a local build folder that git ignores. Only the brain ships.
@@ -127,9 +127,9 @@ It refuses if the agent file or a brain file is missing. `--default` adds the se
 
 ## Step 8: Portrait
 
-Every seat gets a pixel portrait: an original 16-bit caricature drawn by `app/public/sprite.js` from a handful of traits, the same way the other twelve were made. No image API and no key are needed. Frames folder: `app/public/portraits/`.
+Every seat gets a pixel portrait: an original caricature in the style of a 16-bit arcade fighter portrait (hard shading, heavy brows, strong jaw), drawn by `app/public/sprite.js` from a handful of traits, the same way the other twelve were made. No image API and no key are needed. Frames folder: `app/public/portraits/`.
 
-1. **Pick the traits.** Look at one clear photo of the person if one is easy to find (their own channel avatar, their site, or Wikimedia Commons), or use what their public appearance is known for. Choose only from the trait list at the top of `app/public/sprite.js`: `skin`, `hair` and `hairColor`, `beard` and `beardColor`, `glasses`, `hat` and `hatColor`, `outfit`, `outfitColor`, `shirtColor`, `tieColor`, `eyes`, and for extra character `lips`, `lashes`, `earrings`, `necklace`, `age` (0 to 2) and `grin`. Name the signature item (a cap, thick glasses, a turtleneck). The sprite is a caricature in the room's style, not a likeness: never copy a character from a game or a show.
+1. **Pick the traits.** Look at one clear photo of the person if one is easy to find (their own channel avatar, their site, or Wikimedia Commons), or use what their public appearance is known for. Choose only from the trait list at the top of `app/public/sprite.js`: `skin`, `hair` and `hairColor`, `beard` and `beardColor`, `glasses`, `hat` and `hatColor`, `outfit`, `outfitColor`, `shirtColor`, `tieColor`, `eyes`, the face and frame (`jaw` square or soft, `build` broad or slim, `brow` fierce or calm), and for extra character `lips`, `lashes`, `earrings`, `necklace`, `age` (0 to 2) and `grin`. Name the signature item (a cap, thick glasses, a turtleneck). The sprite is a caricature in the room's style, not a likeness: never copy a character from a game or a show.
 2. **Save them** with `add_seat.mjs ... --sprite '<traits as JSON>'` (step 7), or for a seat already in the roster, rerun `add_seat.mjs` with the same fields plus `--sprite`.
 3. **Draw the frames:** `node app/scripts/sprites.mjs <key> --sheet <build>/sprite-sheet.png`, then open the sheet with Read: four frames, same face, the mouth and eyes the only change. If a trait reads wrong at this size (hair color too close to the skin, an outfit that disappears against the dark room), adjust it and draw again, once or twice.
 

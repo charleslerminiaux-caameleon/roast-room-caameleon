@@ -152,8 +152,9 @@ img, canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 @keyframes popin { from { opacity: 0; transform: scaleY(.2); } }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 .cap-head { margin-bottom: 8px; }
-.cap-av { width: 44px; height: 44px; background: #2b3478; border: var(--px) solid var(--edge); box-shadow: 0 0 0 2px #fff6e0; }
+.cap-av { width: 72px; height: 72px; background: linear-gradient(#3a46a0, #1a2050); border: var(--px) solid var(--edge); box-shadow: 0 0 0 2px #fff6e0; }
 .cap-av img { object-fit: cover; object-position: 50% 30%; }
+.cap-head { align-items: flex-end; }
 .cap-av.chair img, .cap-av img[src*="flame"] { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
 .cap-who { font: 400 11px/1.4 var(--font-display); color: #ffe08a; text-shadow: 2px 2px 0 var(--edge); }
 .cap-tag { color: #b8c2ff; }
@@ -193,7 +194,7 @@ img, canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 .feed-card, .feed-note, .guide .example, .minority, .box, .history button {
   background: var(--surface-2); border: var(--px) solid var(--edge); box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .06), 3px 3px 0 var(--edge);
 }
-.feed-card { grid-template-columns: 36px 1fr; animation: rise .3s steps(3, end) both; }
+.feed-card { grid-template-columns: 48px 1fr; animation: rise .3s steps(3, end) both; }
 .feed-card:hover, .history button:hover { border-color: var(--edge); background: var(--surface-3); }
 .feed-card .h { font: 400 9px/1.4 var(--font-display); color: #ffe08a; }
 .feed-card .h .r { font: 400 12px/1.2 var(--font-text); }
@@ -202,7 +203,7 @@ img, canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 .av, .card-head img, .scorecard .who img {
   background: var(--surface-3); border: 2px solid var(--edge); object-fit: cover; object-position: 50% 30%;
 }
-.av { width: 36px; height: 36px; }
+.av { width: 48px; height: 48px; background: linear-gradient(#3a46a0, #1a2050); }
 .empty { font-size: 15px; }
 
 /* ---------------- dialogs and the verdict ---------------- */
@@ -210,7 +211,7 @@ img, canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 .card-dialog::backdrop, .sheet { background: rgba(8, 4, 14, .78); backdrop-filter: none; }
 .card-dialog h3 { font: 400 13px/1.5 var(--font-display); color: var(--accent); text-shadow: 2px 2px 0 var(--edge); }
 .card-dialog pre { font: 15px/1.5 var(--font-text); }
-.card-head img { width: 88px; height: 88px; object-position: 50% 20%; box-shadow: 3px 3px 0 var(--edge); }
+.card-head img { width: 144px; height: 144px; background: linear-gradient(#3a46a0, #1a2050); border: var(--px) solid var(--edge); outline: 2px solid #fff6e0; box-shadow: 5px 5px 0 var(--edge); }
 .sheet-inner { animation: popin .35s steps(4, end) both; border-bottom: var(--px) solid #fff6e0; }
 .v-label { font: 400 clamp(16px, 2.6vw, 28px)/1.2 var(--font-display); padding: 14px 18px; border: var(--px) solid var(--edge); box-shadow: inset -4px -4px 0 rgba(0, 0, 0, .25), inset 4px 4px 0 rgba(255, 255, 255, .3), 5px 5px 0 var(--edge); animation: stampbig .4s .15s steps(4, end) both; }
 .v-call { font: 500 clamp(18px, 1.9vw, 23px)/1.4 var(--font-text); color: var(--ink); }
@@ -243,3 +244,7 @@ img, canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
   .brand-name { font-size: 10px; }
   .stepper li { font-size: 7px; }
 }
+
+/* the 96px fighter-style portraits: avatars sit on a blue select-screen panel */
+.v-why li { grid-template-columns: 48px 1fr; }
+.crux .faces img { width: 32px; height: 32px; background: #2b3478; }
