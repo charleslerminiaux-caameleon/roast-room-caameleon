@@ -566,16 +566,16 @@ async function speak(key, text, { tag = "", target = null, sub = "" } = {}) {
   await player.sleep(1300);
 }
 
-// idle blinking for everyone, so the room feels alive between lines
+// only the seat that is talking blinks, between words; the others stay still
 const blinking = new Set();
 function startBlinking() {
   const blink = (key) => {
     const b = $(`#seat-${key} .bust`);
-    if (b && b.dataset.shape === "base") {
+    if (b && state.speaking === key && b.dataset.shape === "base") {
       b.dataset.shape = "blink";
       setTimeout(() => { if (b.dataset.shape === "blink") b.dataset.shape = "base"; }, 130);
     }
-    setTimeout(() => blink(key), 2400 + Math.random() * 4200);
+    setTimeout(() => blink(key), 1800 + Math.random() * 2600);
   };
   state.table.filter((k) => !blinking.has(k)).forEach((k, i) => { blinking.add(k); setTimeout(() => blink(k), 600 + i * 530); });
 }
