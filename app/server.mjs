@@ -16,24 +16,25 @@ let running = null; // one council at a time (API runner)
 
 // "viewer" (default): the room plays councils that /roast-room runs in Claude Code.
 // "api": the room can also run councils itself on ANTHROPIC_API_KEY or ZAI_API_KEY (COUNCIL_RUNNER=api in .env).
-const RUNNER = (process.env.COUNCIL_RUNNER || env("COUNCIL_RUNNER") || "viewer").toLowerCase() === "api" ? "api" : "viewer";
+// A room with a password and an API key is a hosted room: it runs councils itself unless told otherwise.
+const RUNNER = (process.env.COUNCIL_RUNNER || env("COUNCIL_RUNNER") || (env("ROOM_PASSWORD") && hasKey() ? "api" : "viewer")).toLowerCase() === "api" ? "api" : "viewer";
 watch.startWatching();
 
 // Hosting the room on the internet (see README, "Put the room online"):
 //   HOST=0.0.0.0             listen on every interface (default: this machine only)
 //   ROOM_PASSWORD=...        only someone with the password can start a council or see the
 //                            councils that were run here; everyone else gets the examples
-//   ROOM_PRIVATE=1           without the password a visitor sees no council at all, not even
-//                            the examples: only the street and the lock
-//   MAX_COUNCILS_PER_DAY=20  a ceiling on what the API key can spend in a day
+//   ROOM_PRIVATE=0           by default a room with a password is private: without it a visitor
+//                            sees no council at all. Set 0 to let visitors watch the examples
+//   MAX_COUNCILS_PER_DAY=20  a ceiling on what the API key can spend in a day (20 with a password)
 const HOST = process.env.HOST || "127.0.0.1";
 const PASSWORD = env("ROOM_PASSWORD");
-const DAILY_MAX = Number(env("MAX_COUNCILS_PER_DAY")) || 0;
+const DAILY_MAX = Number(env("MAX_COUNCILS_PER_DAY")) || (PASSWORD ? 20 : 0);
 const TOKEN = PASSWORD ? crypto.createHmac("sha256", PASSWORD).update("roast-room-session").digest("hex") : "";
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const unlocked = (req) => !PASSWORD || (req.headers.cookie || "").split(/;\s*/).some((c) => c.startsWith("rr=") && same(c.slice(3), TOKEN));
 // the example councils ship with the project and are fine for anyone to watch
-const PRIVATE = Boolean(PASSWORD) && /^(1|true|yes)$/i.test(env("ROOM_PRIVATE"));
+const PRIVATE = Boolean(PASSWORD) && !/^(0|false|no)$/i.test(env("ROOM_PRIVATE"));
 const isExample = (s) => !PRIVATE && (/example/.test(s.id) || /example/.test(path.basename(path.dirname(s.file || ""))));
 const daily = { day: "", n: 0 };
 const fails = new Map(); // wrong passwords per address, to slow down guessing
